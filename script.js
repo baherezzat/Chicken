@@ -112,7 +112,7 @@ let currentFilter = "all";
 
 function renderFilters() {
   const box = $("#filters");
-  box.innerHTML = `<button class="filter-btn active" data-filter="all">كل المنتجات</button>` +
+  box.innerHTML = `<button class="filter-btn" data-filter="all">كل المنتجات</button>` +
     CONFIG.categories.map(c => `<button class="filter-btn" data-filter="${c.id}">${c.name}</button>`).join("");
 
   box.addEventListener("click", e => {
@@ -123,7 +123,11 @@ function renderFilters() {
 
 function setFilter(f) {
   currentFilter = f;
-  $$(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  $$(".filter-btn").forEach(b => {
+    const selected = b.dataset.filter === f;
+    b.classList.toggle("active", selected);
+    b.setAttribute("aria-pressed", String(selected));
+  });
   renderProducts();
 }
 
@@ -527,7 +531,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderHero();
   renderCategories();
   renderFilters();
-  renderProducts();
+  setFilter(CONFIG.categories.some(c => c.id === "white") ? "white" : "all");
   renderOffers();
   renderFeatures();
   renderGallery();
