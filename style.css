@@ -639,3 +639,20 @@ footer p { font-size: .92rem; opacity: .85; }
 @media(max-width:1100px){.nav-actions .wa-order{display:none!important}.nav-actions{flex-shrink:0}.brand{gap:6px}}
 
 .slide-bg::after{background:linear-gradient(to left,rgba(22,12,7,.88),rgba(32,17,10,.65) 35%,rgba(30,14,4,.08) 75%)}.product-img-wrap img,.cat-card img,.offer-card img{height:auto;aspect-ratio:1.51;display:block}.product-img-wrap{height:auto}.offers-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}@media(max-width:700px){.slide-bg::after{background:linear-gradient(0deg,#160d08e8,#1e0d0588 76%,#0002)}.slide-title{font-size:clamp(26px,7vw,38px)}.slide-desc{font-size:1rem}.slide-cta{gap:8px}.slide-cta .btn{padding:10px 13px}}
+/* Header logo and shopping cart */
+.navbar {padding-block:8px}
+.navbar .brand img {width:70px;height:70px;flex:none}
+.navbar .cart-btn {display:grid;place-items:center;flex:none;width:60px;height:58px;background:var(--green-dark);border:0;color:#fff;border-radius:16px}
+.navbar .cart-btn:hover {background:var(--green)}
+.navbar .cart-btn:focus-visible {outline:3px solid var(--red);outline-offset:3px}
+.cart-count {top:-7px;inset-inline-end:-7px;min-width:27px;height:27px;border-radius:18px;border:2px solid var(--cream);font-size:.86rem;line-height:1}
+@media(max-width:1200px){.navbar{gap:8px}.nav-links a{padding-inline:7px}.navbar .wa-order{padding-inline:15px}}
+@media(max-width:1100px){.navbar .brand img{width:58px;height:58px}.navbar .cart-btn{width:52px;height:52px}.cart-icon{width:31px;height:31px}}
+@media(max-width:880px){.navbar .nav-links a{padding-inline:4px}}
+@media(max-width:360px){.navbar .brand img{width:50px;height:50px}.navbar .nav-actions{gap:6px}.navbar .cart-btn{width:48px;height:48px}.navbar .menu-toggle{padding:0}}
+.navbar .cart-count{top:-8px;inset-inline-end:auto;inset-inline-start:-5px;font-size:.8rem;height:25px;min-width:25px}
+.navbar .cart-icon{transform:translateY(3px)}
+.navbar .nav-actions{gap:13px}
+@media(max-width:1100px){.navbar{gap:12px}}
+@media(max-width:360px){.navbar{gap:6px}.navbar .nav-actions{gap:6px}.navbar .cart-icon{width:28px;height:28px}}
+@media(min-width:769px) and (max-width:880px){.navbar .nav-links{gap:3px}.navbar .nav-links a{white-space:nowrap;font-size:13px;padding-inline:3px}}
