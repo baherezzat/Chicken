@@ -477,7 +477,7 @@ function setupNav() {
   const secs = $$("section[id]");
   window.addEventListener("scroll", () => {
     let current = "";
-    secs.forEach(s => { if (scrollY >= s.offsetTop - 140) current = s.id; });
+    secs.forEach(s => { if (s.getClientRects().length && scrollY >= s.offsetTop - 140) current = s.id; });
     $$(".nav-links a").forEach(a =>
       a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
   }, { passive: true });

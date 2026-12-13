@@ -734,3 +734,13 @@ footer p { font-size: .92rem; opacity: .85; }
   #contact .contact-card {padding-inline:8px}
   #contact .contact-icon {flex-basis:28px;height:28px}
 }
+
+@media (max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px) {
+  #gallery, .nav-links li:has(> a[href="#gallery"]),
+  .footer-links li:has(> a[href="#gallery"]), a[href="#gallery"] {display:none}
+}
+@media (max-width:768px) {
+  footer .footer-links {grid-template-columns:repeat(6,minmax(0,1fr))}
+  footer .footer-links li {grid-column:span 2}
+  footer .footer-links li:nth-child(n+4) {grid-column:span 3}
+}
