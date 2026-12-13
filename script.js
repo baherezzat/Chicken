@@ -53,6 +53,14 @@ function renderHero() {
       </div>
     </div>`).join("");
 
+  const compactView = matchMedia("(max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px)");
+  const browseLinks = wrap.querySelectorAll('a[href="#cats"]');
+  const syncBrowseLinks = () => browseLinks.forEach(link => {
+    link.hash = compactView.matches ? "#products" : "#cats";
+  });
+  syncBrowseLinks();
+  compactView.addEventListener("change", syncBrowseLinks);
+
   const dots = $("#heroDots");
   dots.innerHTML = heroSlides.map((_, i) =>
     `<button data-slide="${i}" class="${i === 0 ? "active" : ""}" aria-label="شريحة ${i + 1}"></button>`).join("");

@@ -736,7 +736,7 @@ footer p { font-size: .92rem; opacity: .85; }
 }
 
 @media (max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px) {
-  #gallery, .nav-links li:has(> a[href="#gallery"]),
+  #cats, #gallery, .nav-links li:has(> a[href="#gallery"]),
   .footer-links li:has(> a[href="#gallery"]), a[href="#gallery"] {display:none}
 }
 @media (max-width:768px) {
