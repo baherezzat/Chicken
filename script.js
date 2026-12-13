@@ -29,8 +29,8 @@ function buildHeader() {
 /* ---------- الهيرو سلايدر ---------- */
 const heroSlides = [
   { img: "images/hero-1.webp", kicker: "طازة من المزرعة كل صبح", title: "طازة كل يوم.. جودة تستاهلها", desc: "دواجن مذبوحة وتتجهز بنفس اليوم، من غير تجميد ولا تخزين — طعم الفراخ البلدي الحقيقي." },
-  { img: "images/hero-2.webp", kicker: "بط وحمام بلدي", title: "من عندنا لمطبخك بأعلى جودة", desc: "كل الطيور بتتنضف وتتغلف بعناية عشان توصلك جاهزة للطبخ على طول." },
-  { img: "images/packaging.webp", kicker: "تجهيز وتغليف بعناية", title: "قطعياتك جاهزة لمطبخك", desc: "صدور ودبابيس وقطعيات نيّة سادة، اختار الكمية والتقطيع اللي يناسبك." }
+  { img: "images/breast.webp", kicker: "صدور فراخ سادة", title: "من عندنا لمطبخك بأعلى جودة", desc: "صدور فراخ كاملة أو شرائح بانيه رفيعة، اختار التقطيع اللي يناسب طبختك." },
+  { img: "images/cuts.webp", kicker: "أوراك ودبابيس", title: "قطعياتك جاهزة لمطبخك", desc: "أوراك ودبابيس فراخ نيّة سادة، اختار الكمية اللي تكفي سفرتك." }
 ];
 
 let slideIndex = 0, slideTimer = null;
@@ -39,7 +39,7 @@ function renderHero() {
   const wrap = $("#heroSlides");
   wrap.innerHTML = heroSlides.map((s, i) => `
     <div class="slide ${i === 0 ? "active" : ""}">
-      <div class="slide-bg"><img src="${s.img}" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
+      <div class="slide-bg"><img src="${s.img}" srcset="${s.img} ${i === 0 ? 1600 : 960}w, images/wide-${i}.webp 3840w" sizes="(max-width: 800px) 100vw, 65vw" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
       <div class="container">
         <div class="slide-content">
           <span class="slide-kicker">${s.kicker}</span>
