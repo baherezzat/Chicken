@@ -665,11 +665,12 @@ footer p { font-size: .92rem; opacity: .85; }
   .float-wa,.call-float,.slide-cta a[href="#products"] { display:none }
   #products { scroll-margin-top:80px }
   .mobile-order {
-    position:fixed; z-index:880; bottom:calc(12px + env(safe-area-inset-bottom,0px));
-    inset-inline:14px; width:calc(100% - 28px); min-height:54px;
+    position:fixed; z-index:880; bottom:0;
+    inset-inline:0; width:100%; min-height:calc(54px + env(safe-area-inset-bottom,0px));
+    padding:0 0 env(safe-area-inset-bottom,0px);
     display:flex; align-items:center; justify-content:center; gap:10px;
-    background:var(--red); color:white; border:1px solid #ffffff55;
-    border-radius:12px; box-shadow:0 3px 16px #24070740;
+    background:var(--red); color:white; border:0;
+    border-radius:0; box-shadow:0 -2px 12px #24070726;
     font:800 1.13rem/1.4 Cairo,sans-serif; cursor:pointer; touch-action:manipulation;
   }
   .mobile-order:active {background:var(--red-dark)}
