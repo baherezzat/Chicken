@@ -669,7 +669,7 @@ footer p { font-size: .92rem; opacity: .85; }
 @media (max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px) {
   html { scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)) }
   body { padding-bottom:calc(78px + env(safe-area-inset-bottom,0px)) }
-  .float-wa,.call-float,.slide-cta a[href="#products"] { display:none }
+  .float-wa,.call-float { display:none }
   #products { scroll-margin-top:80px }
   .mobile-order {
     position:fixed; z-index:880; bottom:0;
@@ -683,5 +683,5 @@ footer p { font-size: .92rem; opacity: .85; }
   .mobile-order:active {background:var(--red-dark)}
   body:has(.cart-modal.open,.lightbox.open,.nav-links.open) .mobile-order {display:none}
   .toast {bottom:calc(82px + env(safe-area-inset-bottom,0px))}
-  .hero .hero-dots {bottom:82px}
+  .hero .hero-dots {bottom:28px}
 }
