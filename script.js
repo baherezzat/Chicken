@@ -292,14 +292,99 @@ function cartSubtotal() {
 }
 
 /* ---------- مودال السلة ---------- */
+const orderMobile = matchMedia("(max-width:768px), (pointer:coarse) and (max-width:1024px)");
+let orderY = 0, orderOpener, viewportFrame, revealTimer;
+function fitOrder() {
+  const modal = $("#cartModal");
+  if (!modal.classList.contains("open") || !orderMobile.matches) return;
+  const view = window.visualViewport;
+  if (view && view.scale > 1.05) return;
+  const height = Math.floor(view?.height || innerHeight);
+  modal.style.setProperty("--visible-h", height + "px");
+  modal.style.setProperty("--visible-top", (view?.offsetTop || 0) + "px");
+  modal.classList.toggle("short-view", height < 330);
+}
+function revealOrderField() {
+  const el = document.activeElement;
+  if (!el?.matches("#cartModal input, #cartModal textarea, #cartModal select") || !orderMobile.matches) return;
+  const panel = $(".cart-panel"), rect = el.getBoundingClientRect();
+  const top = $(".cart-head").getBoundingClientRect().bottom + 8;
+  const bottom = panel.getBoundingClientRect().bottom - 12;
+  const row = el.parentElement.getBoundingClientRect();
+  const focus = row.height <= bottom - top ? row : rect;
+  if (focus.bottom > bottom) panel.scrollTop += focus.bottom - bottom;
+  else if (focus.top < top) panel.scrollTop -= top - focus.top;
+}
+function adjustOrder() {
+  if (!document.documentElement.classList.contains("order-open")) return;
+  cancelAnimationFrame(viewportFrame);
+  viewportFrame = requestAnimationFrame(() => {fitOrder(); revealOrderField()});
+  clearTimeout(revealTimer);
+  revealTimer = setTimeout(revealOrderField,280);
+}
 function openCart() {
+  const modal = $("#cartModal");
+  if (modal.classList.contains("open")) return;
+  orderY = window.scrollY;
+  orderOpener = document.activeElement;
   renderCartItems();
-  $("#cartModal").classList.add("open");
+  document.documentElement.style.setProperty("--order-lock", -orderY+"px");
+  document.documentElement.classList.add("order-open");
   document.body.style.overflow = "hidden";
+  modal.classList.add("open");
+  modal.setAttribute("aria-modal","true");
+  for (const sibling of document.querySelectorAll("body > header,body > section,body > footer,body > a,body > button")) sibling.inert = true;
+  fitOrder();
+  modal.scrollTop = $(".cart-panel").scrollTop = 0;
+  $("#cartClose").focus({preventScroll:true});
 }
 function closeCart() {
-  $("#cartModal").classList.remove("open");
+  const modal = $("#cartModal");
+  if (!modal.classList.contains("open")) return;
+  clearTimeout(revealTimer);
+  cancelAnimationFrame(viewportFrame);
+  if (modal.contains(document.activeElement)) document.activeElement.blur();
+  modal.classList.remove("open");
+  document.documentElement.classList.remove("order-open");
   document.body.style.overflow = "";
+  for (const sibling of document.querySelectorAll("body > header,body > section,body > footer,body > a,body > button")) sibling.inert = false;
+  window.scrollTo({top:orderY,left:0,behavior:"instant"});
+  orderOpener?.focus({preventScroll:true});
+}
+function orderError(id, message) {
+  const el = document.getElementById(id);
+  $(".order-error")?.remove();
+  $$(".cart-form [aria-invalid]").forEach(input=>{input.removeAttribute("aria-invalid");input.removeAttribute("aria-describedby")});
+  const error = document.createElement("span");
+  error.className = "order-error";
+  error.id = "orderError";
+  error.setAttribute("role","alert");
+  error.textContent = message;
+  el.after(error);
+  el.setAttribute("aria-invalid","true");
+  el.setAttribute("aria-describedby",error.id);
+  el.focus();
+  adjustOrder();
+}
+function setupOrderFields() {
+  const modal = $("#cartModal");
+  window.visualViewport?.addEventListener("resize",adjustOrder);
+  window.visualViewport?.addEventListener("scroll",adjustOrder);
+  window.addEventListener("resize",adjustOrder);
+  modal.addEventListener("focusin",adjustOrder);
+  modal.addEventListener("input", e => {
+    if (!e.target.hasAttribute("aria-invalid")) return;
+    e.target.removeAttribute("aria-invalid");
+    e.target.removeAttribute("aria-describedby");
+    $(".order-error")?.remove();
+  });
+  modal.addEventListener("keydown",e=>{
+    if(e.key !== "Enter" || e.isComposing || !e.target.matches(".cart-form input")) return;
+    e.preventDefault();
+    const fields = $$(".cart-form input:not([type=hidden]), .cart-form textarea").filter(el=>el.getClientRects().length);
+    const next = fields[fields.indexOf(e.target)+1];
+    if(next) next.focus(); else e.target.blur();
+  });
 }
 
 function renderCartItems() {
@@ -370,9 +455,9 @@ function checkoutWhatsApp() {
   const method = $("#deliveryMethod").value;
   const address = $("#custAddress").value.trim();
 
-  if (!name)  { showToast("⚠️ من فضلك اكتب اسمك"); return; }
-  if (!phone) { showToast("⚠️ من فضلك اكتب رقم الموبايل"); return; }
-  if (method === "توصيل" && !address) { showToast("⚠️ من فضلك اكتب عنوان التوصيل"); return; }
+  if (!name)  { orderError("custName","من فضلك اكتب اسمك"); return; }
+  if (!phone) { orderError("custPhone","من فضلك اكتب رقم الموبايل"); return; }
+  if (method === "توصيل" && !address) { orderError("custAddress","من فضلك اكتب عنوان التوصيل"); return; }
   if (!cart.length) { showToast("🛒 السلة فاضية"); return; }
 
   const subtotal = cartSubtotal();
@@ -554,6 +639,7 @@ function setupNav() {
 }
 
 function setupModals() {
+  setupOrderFields();
   $("#mobileOrder")?.addEventListener("click", () => {
     if (cart.length) return openCart();
     $("#products").scrollIntoView({block: "start"});
