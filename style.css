@@ -744,3 +744,44 @@ footer p { font-size: .92rem; opacity: .85; }
   footer .footer-links li {grid-column:span 2}
   footer .footer-links li:nth-child(n+4) {grid-column:span 3}
 }
+
+/* Compact menu cards on phones */
+@media (max-width:768px) {
+  #productsGrid {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+  #productsGrid .product-card {min-width:0;border-radius:13px;box-shadow:0 3px 12px #22180314}
+  #productsGrid .product-card:hover,#productsGrid .product-card:hover img {transform:none}
+  #productsGrid .badge {top:6px;inset-inline-start:6px;font-size:.68rem;line-height:1.5;padding:3px 8px}
+  #productsGrid .product-body {padding:10px;line-height:1.45}
+  #productsGrid h3 {font-size:.96rem;line-height:1.5;margin-bottom:4px}
+  #productsGrid p {font-size:.79rem;line-height:1.55;margin-bottom:8px;color:#565656}
+  #productsGrid .price-row {margin:auto 0 7px;align-items:center;gap:5px;flex-wrap:wrap}
+  #productsGrid .price {font-size:1rem}
+  #productsGrid .old-price {font-size:.73rem}
+  #productsGrid .price-row span {white-space:nowrap}
+  #productsGrid .unit-tag {padding:2px 5px;font-size:.7rem}
+  #productsGrid .qty-row {gap:5px;margin-bottom:8px;flex-wrap:wrap}
+  #productsGrid .qty-row label {font-size:.77rem}
+  #productsGrid .qty-input {flex:1 1 48px;min-width:48px;max-width:78px;width:auto;padding:2px;height:38px;font-size:16px}
+  #productsGrid .product-actions {gap:5px;margin-top:0}
+  #productsGrid .product-actions .btn {font-size:.78rem;min-height:42px;line-height:1.35;padding:5px 2px;border-radius:9px;gap:2px}
+  #productsGrid .product-actions .wa-mini {flex:0 0 40px!important;font-size:1rem!important}
+}
+@media (max-width:375px) {
+  #productsGrid {gap:10px 8px}
+  #productsGrid .product-body {padding:8px 6px}
+  #productsGrid .product-actions .btn {font-size:.72rem}
+  #productsGrid .price-row {gap:4px}
+  #productsGrid .price {font-size:.92rem}
+  #productsGrid .old-price {font-size:.69rem}
+}
+@media (min-width:630px) and (max-width:768px) {
+  #productsGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:345px) {
+  #productsGrid .price-row {min-height:43px;align-content:flex-end;gap:1px 5px}
+  #productsGrid .price-row .unit-tag {flex-basis:100%;background:transparent;padding:0}
+  #productsGrid .qty-row {gap:3px}
+}
+@media (max-width:309px) {
+  #productsGrid {grid-template-columns:1fr}
+}
