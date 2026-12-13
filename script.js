@@ -451,11 +451,27 @@ function showToast(msg) {
 function setupNav() {
   const links = $("#navLinks");
   const toggle = $("#menuToggle");
-  toggle.addEventListener("click", () => links.classList.add("open"));
-  $("#menuClose").addEventListener("click", () => links.classList.remove("open"));
-  links.addEventListener("click", e => {
-    if (e.target.closest("a")) links.classList.remove("open");
+  const mobile = matchMedia("(max-width: 768px)");
+  toggle.setAttribute("aria-controls", links.id);
+  function showMenu(open) {
+    links.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "إغلاق القائمة" : "فتح القائمة");
+  }
+  showMenu(false);
+  toggle.addEventListener("click", () => showMenu(!links.classList.contains("open")));
+  $("#menuClose").addEventListener("click", () => showMenu(false));
+  document.addEventListener("click", e => {
+    if (links.classList.contains("open") && !toggle.contains(e.target)
+        && (!links.contains(e.target) || e.target.closest("a"))) showMenu(false);
   });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && links.classList.contains("open")) {
+      showMenu(false);
+      toggle.focus();
+    }
+  });
+  mobile.addEventListener("change", () => showMenu(false));
 
   // تفعيل اللينك النشط أثناء السكرول
   const secs = $$("section[id]");
