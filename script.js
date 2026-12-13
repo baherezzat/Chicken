@@ -468,6 +468,10 @@ function setupNav() {
 }
 
 function setupModals() {
+  $("#mobileOrder")?.addEventListener("click", () => {
+    if (cart.length) return openCart();
+    $("#products").scrollIntoView({block: "start"});
+  });
   $$(".cart-btn").forEach(b => b.addEventListener("click", openCart));
   $("#cartClose").addEventListener("click", closeCart);
 
