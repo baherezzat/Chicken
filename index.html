@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>طيور الخير | دواجن طازجة يومياً — فراخ، بط، أرانب، حمام</title>
+  <meta name="description" content="طيور الخير — محل دواجن طازج يومياً: فراخ بيضاء وبلدي وساسو، بط بلدي ومسكوفي، أرانب، حمام، قطعيات نيّة سادة. ذبح حلال، نظافة مضمونة، وتوصيل لحد باب البيت. اطلب دلوقتي واتساب.">
+  <meta name="keywords" content="دواجن طازجة, فراخ بلدي, فراخ بيضاء, بط بلدي, أرانب, حمام, بانيه, محل دواجن, توصيل دواجن">
+  <meta property="og:title" content="طيور الخير | دواجن طازجة يومياً">
+  <meta property="og:description" content="طازة كل يوم.. جودة تستاهلها — اطلب دواجنك الطازة واتساب ويوصلك لحد البيت.">
+  <meta property="og:image" content="images/hero-1.webp">
+  <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+  <!-- خطوط عربية حديثة -->
+
+
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ============ الترويسة والتنقل ============ -->
+  <header>
+    <div class="top-bar" id="topBarText">🚚 توصيل لحد باب البيت</div>
+    <div class="container">
+      <nav class="navbar" aria-label="التنقل الرئيسي">
+        <a class="brand" href="#home">
+          <img id="logoImg" src="images/logo.svg" alt="شعار طيور الخير">
+          <div>
+            <div class="brand-name" id="brandName">طيور الخير</div>
+            <div class="brand-slogan" id="brandSlogan">طازة كل يوم.. جودة تستاهلها</div>
+          </div>
+        </a>
+
+        <ul class="nav-links" id="navLinks">
+          <button class="menu-close" id="menuClose" aria-label="إغلاق القائمة">✕</button>
+          <li><a href="#home" class="active">الرئيسية</a></li>
+          <li><a href="#products">منتجاتنا</a></li>
+          <li><a href="#offers">عروض اليوم</a></li>
+          <li><a href="#about">من نحن</a></li>
+          <li><a href="#gallery">معرض الصور</a></li>
+          <li><a href="#contact">تواصل معنا</a></li>
+        </ul>
+
+        <div class="nav-actions">
+          <button class="cart-btn" aria-label="سلة المشتريات">
+            🛒<span class="cart-count" style="display:none">0</span>
+          </button>
+          <a class="btn btn-wa wa-order" href="#" target="_blank" rel="noopener">💬 اطلب واتساب</a>
+          <button class="menu-toggle" id="menuToggle" aria-label="فتح القائمة">☰</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ الهيرو ============ -->
+  <section class="hero" id="home" aria-label="واجهة الموقع">
+    <div id="heroSlides"></div>
+    <div class="hero-dots" id="heroDots"></div>
+  </section>
+
+  <!-- ============ الأقسام ============ -->
+  <section id="cats">
+    <div class="container">
+      <h2 class="section-title">اختار <span>قسمك</span> المفضل</h2>
+      <p class="section-sub">من الفراخ البلدي للبط المسكوفي — كل حاجة طازة ومتجهزة بعناية كل يوم</p>
+      <div class="cats-grid" id="catsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ المنتجات ============ -->
+  <section id="products">
+    <div class="container">
+      <h2 class="section-title">منتجاتنا <span>الطازة</span></h2>
+      <p class="section-sub">كل المنتجات نيّة وسادة — اختار، حدد الكمية، واطلب واتساب في دقيقة</p>
+      <div class="filters" id="filters"></div>
+      <div class="products-grid" id="productsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ عروض النهارده ============ -->
+  <section id="offers">
+    <div class="container">
+      <h2 class="section-title" style="color:#fff">🔥 عروض <span style="color:var(--gold)">النهارده</span></h2>
+      <p class="section-sub">عروض حقيقية بأسعار ما تتفوتش — العرض ساري لحد نهاية العداد</p>
+      <div class="countdown" id="countdown"></div>
+      <div class="offers-grid" id="offersGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ ليه تختارنا ============ -->
+  <section id="why">
+    <div class="container">
+      <h2 class="section-title">ليه الناس بتختار <span>طيور الخير</span>؟</h2>
+      <p class="section-sub">مش مجرد كلام — دي تعهداتنا اللي بنشتغل بيها كل يوم</p>
+      <div class="features-grid" id="featuresGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ من نحن ============ -->
+  <section id="about">
+    <div class="container">
+      <div class="about-wrap">
+        <div class="about-img">
+          <img src="images/parts.webp" alt="قطعيات فراخ نيّة ومنظفة" loading="lazy">
+        </div>
+        <div class="about-text">
+          <h2>من <span>نحن</span>؟</h2>
+          <p>
+            <strong>طيور الخير</strong> مش مجرد محل دواجن — ده تعهد إن كل بيت يوصله أطزاج دواجن
+            وأنضفها كل صبح. بدأنا بفكرة بسيطة: الناس تستاهل تاكل فراخ وطيور طازة زي ما
+            بتتذبح في البيت بالظبط، من غير تجميد ولا تخزين.
+          </p>
+          <p>
+            كل يوم الصبح بنستلم الطيور من المزارع الموثوقة، وبتتذبح وتتجهز وبتتنضف
+            وتتغلف في نفس اليوم. ثلاجاتنا مبردة على أعلى درجة، وفريقنا مدرب على أعلى
+            معايير النظافة والتعقيم.
+          </p>
+          <ul class="about-points">
+            <li>ذبح حلال يومي تحت إشراف كامل</li>
+            <li>تنظيف وتعقيم وتغليف محكم</li>
+            <li>استبدال فوري لأي ملاحظة بدون أسئلة</li>
+            <li>توصيل مبرد يحافظ على الطزاجة</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ معرض الصور ============ -->
+  <section id="gallery">
+    <div class="container">
+      <h2 class="section-title">معرض <span>الصور</span></h2>
+      <p class="section-sub">شوف الفرق بين القطعيات واختار اللي يناسب طبختك</p>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ لايت بوكس ============ -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-label="عرض الصورة">
+    <button class="lightbox-close" id="lightboxClose" aria-label="إغلاق">✕</button>
+    <img id="lightboxImg" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- ============ سلة المشتريات ============ -->
+  <div class="cart-modal" id="cartModal" role="dialog" aria-label="سلة المشتريات">
+    <div class="cart-panel">
+      <div class="cart-head">
+        <h3>🛒 سلة المشتريات</h3>
+        <button class="cart-close" id="cartClose" aria-label="إغلاق السلة">✕</button>
+      </div>
+
+      <div class="cart-items" id="cartItems"></div>
+
+      <div class="cart-form">
+        <div>
+          <label for="custName">الاسم بالكامل *</label>
+          <input type="text" id="custName" placeholder="مثال: أحمد محمد">
+        </div>
+        <div>
+          <label for="custPhone">رقم الموبايل *</label>
+          <input type="tel" id="custPhone" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right">
+        </div>
+        <div class="full">
+          <label>طريقة الاستلام</label>
+          <div class="delivery-toggle">
+            <button type="button" class="active" data-m="توصيل">🛵 توصيل لحد البيت</button>
+            <button type="button" data-m="استلام من المحل">🏪 استلام من المحل</button>
+          </div>
+        </div>
+        <div class="full" id="addressField">
+          <label for="custAddress">عنوان التوصيل *</label>
+          <input type="text" id="custAddress" placeholder="الشارع، رقم العمارة، الدور، الشقة">
+        </div>
+        <input type="hidden" id="deliveryMethod" value="توصيل">
+        <div class="full">
+          <label for="prepSelect">طريقة التجهيز (للفراخ الكاملة)</label>
+          <select id="prepSelect">
+            <option>كاملة</option>
+            <option>تقطيع نصفين</option>
+            <option>تقطيع 4 قطع</option>
+            <option>تقطيع 8 قطع</option>
+            <option>بدون جلد</option>
+          </select>
+        </div>
+        <div class="full">
+          <label for="custNotes">ملاحظات إضافية (اختياري)</label>
+          <textarea id="custNotes" rows="2" placeholder="أي تفاصيل تانية حابب تضيفها..."></textarea>
+        </div>
+      </div>
+
+      <div class="cart-summary" id="summaryBox"></div>
+
+      <button class="btn btn-wa" id="checkoutBtn" style="width:100%">إتمام الطلب عبر واتساب 💬</button>
+    </div>
+  </div>
+
+  <!-- ============ تواصل معنا ============ -->
+  <section id="contact">
+    <div class="container">
+      <h2 class="section-title">تواصل <span>معنا</span></h2>
+      <p class="section-sub">إحنا على بعد رسالة واحدة — كلمنا واتساب أو زورنا في المحل</p>
+      <div class="contact-grid">
+        <div class="contact-card">
+          <div class="contact-item">
+            <div class="contact-icon">📍</div>
+            <div><b>العنوان</b><span id="contactAddress"></span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div><b>اتصل بينا</b><a href="#" id="contactPhone"></a></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">💬</div>
+            <div><b>واتساب</b><a href="#" id="contactWhats" target="_blank" rel="noopener"></a></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕐</div>
+            <div><b>مواعيد العمل</b><span id="contactHours"></span></div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🛵</div>
+            <div><b>مناطق التوصيل</b><span id="contactAreas"></span></div>
+          </div>
+          <div class="contact-socials">
+            <a id="fbLink" href="#" target="_blank" rel="noopener" aria-label="فيسبوك">📘</a>
+            <a id="igLink" href="#" target="_blank" rel="noopener" aria-label="انستجرام">📸</a>
+          </div>
+        </div>
+        <div class="map-wrap">
+          <iframe id="gmap" title="موقع المحل على الخريطة" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ الفوتر ============ -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="images/logo.svg" alt="شعار طيور الخير">
+            <b>طيور الخير</b>
+          </div>
+          <p>دواجن طازجة يومياً بذبح حلال ونظافة مضمونة وتوصيل لحد باب البيت — جودة تستاهلها في كل طلب.</p>
+        </div>
+        <div>
+          <h4 class="footer-title">روابط سريعة</h4>
+          <ul class="footer-links">
+            <li><a href="#home">الرئيسية</a></li>
+            <li><a href="#products">منتجاتنا</a></li>
+            <li><a href="#offers">عروض اليوم</a></li>
+            <li><a href="#about">من نحن</a></li>
+            <li><a href="#gallery">معرض الصور</a></li>
+            <li><a href="#contact">تواصل معنا</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="footer-title">تواصل معنا</h4>
+          <ul class="footer-contact">
+            <li>📍 <span id="footerAddress">وسط البلد، القاهرة</span></li>
+            <li>📞 <a href="tel:01001234567" style="color:#DCE9DF;text-decoration:none"><span>01001234567</span></a></li>
+            <li>🕐 يومياً ٩ ص - ١١ م</li>
+          </ul>
+        </div>
+      </div>
+      <div class="copyright">© <span id="yearNow"></span> طيور الخير — جميع الحقوق محفوظة 🐔</div>
+    </div>
+  </footer>
+
+  <!-- ============ أزرار عائمة ============ -->
+  <a class="float-wa" id="floatWa" href="#" target="_blank" rel="noopener" aria-label="اطلب واتساب">
+    <svg viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2zm.01 1.67c2.2 0 4.26.86 5.82 2.42a8.19 8.19 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.25 8.25-8.25zM8.53 7.33c-.16 0-.43.06-.66.31-.22.25-.87.86-.87 2.07 0 1.22.89 2.39 1 2.56.14.17 1.76 2.67 4.25 3.73.59.27 1.05.42 1.41.53.59.19 1.13.16 1.56.1.48-.07 1.46-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.07-.1-.23-.16-.48-.27-.25-.14-1.47-.74-1.69-.82-.23-.08-.37-.12-.56.12-.16.25-.64.81-.78.97-.15.17-.29.19-.53.07-.26-.13-1.06-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.12-.24-.01-.39.11-.5.11-.11.27-.29.37-.44.13-.14.17-.25.25-.41.08-.17.04-.31-.02-.43-.06-.11-.56-1.35-.77-1.84-.2-.48-.4-.42-.56-.43-.14 0-.3-.01-.47-.01z"/></svg>
+  </a>
+  <a class="call-float" id="callFloat" href="#" aria-label="اتصل بينا">📞</a>
+
+  <!-- توست -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

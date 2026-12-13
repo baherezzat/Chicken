@@ -1,0 +1,510 @@
+/* =========================================================
+   script.js — منطق الموقع الكامل لموقع "طيور الخير"
+   (السلة، الفلاتر، الهيرو، العروض، الواتساب، اللايت بوكس)
+   ========================================================= */
+"use strict";
+
+/* ---------- أدوات مساعدة ---------- */
+const $  = (s, c = document) => c.querySelector(s);
+const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+const fmt = n => `${(+n).toLocaleString("ar-EG")} جنيه`;
+const CART_KEY = "tayarat_alkhair_raw_cart";
+
+const getProduct = id => CONFIG.products.find(p => p.id === +id);
+
+/* ---------- الترويسة ---------- */
+function buildHeader() {
+  $("#topBarText").textContent = `🚚 توصيل لحد باب البيت — ${CONFIG.deliveryAreas.split("—")[0].trim()}`;
+  $("#logoImg").src = CONFIG.logo;
+  $("#logoImg").alt = CONFIG.shopName;
+  $("#brandName").textContent = CONFIG.shopName;
+  $("#brandSlogan").textContent = CONFIG.shopSlogan;
+  $$(".wa-order").forEach(a => {
+    a.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("أهلاً، حابب أطلب من " + CONFIG.shopName)}`;
+    a.target = "_blank";
+    a.style.display = "inline-flex";
+  });
+}
+
+/* ---------- الهيرو سلايدر ---------- */
+const heroSlides = [
+  { img: "images/hero-1.webp", kicker: "طازة من المزرعة كل صبح", title: "طازة كل يوم.. جودة تستاهلها", desc: "دواجن مذبوحة وتتجهز بنفس اليوم، من غير تجميد ولا تخزين — طعم الفراخ البلدي الحقيقي." },
+  { img: "images/hero-2.webp", kicker: "بط وحمام بلدي", title: "من عندنا لمطبخك بأعلى جودة", desc: "كل الطيور بتتنضف وتتغلف بعناية عشان توصلك جاهزة للطبخ على طول." },
+  { img: "images/packaging.webp", kicker: "تجهيز وتغليف بعناية", title: "قطعياتك جاهزة لمطبخك", desc: "صدور ودبابيس وقطعيات نيّة سادة، اختار الكمية والتقطيع اللي يناسبك." }
+];
+
+let slideIndex = 0, slideTimer = null;
+
+function renderHero() {
+  const wrap = $("#heroSlides");
+  wrap.innerHTML = heroSlides.map((s, i) => `
+    <div class="slide ${i === 0 ? "active" : ""}">
+      <div class="slide-bg"><img src="${s.img}" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
+      <div class="container">
+        <div class="slide-content">
+          <span class="slide-kicker">${s.kicker}</span>
+          <h1 class="slide-title">${s.title}</h1>
+          <p class="slide-desc">${s.desc}</p>
+          <div class="slide-cta">
+            <a href="#products" class="btn btn-red">🛒 اطلب الآن</a>
+            <a href="#cats" class="btn btn-outline" style="border-color:#fff;color:#fff">تصفح منتجاتنا</a>
+          </div>
+        </div>
+      </div>
+    </div>`).join("");
+
+  const dots = $("#heroDots");
+  dots.innerHTML = heroSlides.map((_, i) =>
+    `<button data-slide="${i}" class="${i === 0 ? "active" : ""}" aria-label="شريحة ${i + 1}"></button>`).join("");
+
+  dots.addEventListener("click", e => {
+    const b = e.target.closest("button[data-slide]");
+    if (b) goSlide(+b.dataset.slide);
+  });
+  startAutoSlide();
+}
+
+function goSlide(i) {
+  slideIndex = i;
+  $$(".slide").forEach((s, idx) => s.classList.toggle("active", idx === i));
+  $$("#heroDots button").forEach((d, idx) => d.classList.toggle("active", idx === i));
+  startAutoSlide();
+}
+
+function startAutoSlide() {
+  clearInterval(slideTimer);
+  slideTimer = setInterval(() => goSlide((slideIndex + 1) % heroSlides.length), 5500);
+}
+
+/* ---------- الأقسام ---------- */
+function renderCategories() {
+  const grid = $("#catsGrid");
+  grid.innerHTML = CONFIG.categories.map(c => {
+    // صورة القسم = صورة أول منتج فيه
+    const p = CONFIG.products.find(p => p.cat === c.id);
+    return `
+    <button class="cat-card" data-cat="${c.id}">
+      <img src="${c.id === "cuts" ? "images/cuts.webp" : p ? p.img : "images/logo.svg"}" alt="${c.name}" loading="lazy">
+      <div class="cat-card-body">
+        <h3>${c.name}</h3><span>←</span>
+      </div>
+    </button>`;
+  }).join("");
+
+  grid.addEventListener("click", e => {
+    const card = e.target.closest(".cat-card");
+    if (!card) return;
+    setFilter(card.dataset.cat);
+    $("#products").scrollIntoView({ behavior: "smooth" });
+  });
+}
+
+/* ---------- المنتجات والفلاتر ---------- */
+let currentFilter = "all";
+
+function renderFilters() {
+  const box = $("#filters");
+  box.innerHTML = `<button class="filter-btn active" data-filter="all">كل المنتجات</button>` +
+    CONFIG.categories.map(c => `<button class="filter-btn" data-filter="${c.id}">${c.name}</button>`).join("");
+
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".filter-btn");
+    if (b) setFilter(b.dataset.filter);
+  });
+}
+
+function setFilter(f) {
+  currentFilter = f;
+  $$(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.filter === f));
+  renderProducts();
+}
+
+function renderProducts() {
+  const grid = $("#productsGrid");
+  const list = currentFilter === "all"
+    ? CONFIG.products
+    : CONFIG.products.filter(p => p.cat === currentFilter);
+
+  grid.innerHTML = list.map((p, i) => `
+    <article class="product-card" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
+      <div class="product-img-wrap">
+        <img src="${p.img}" alt="${p.name}" loading="lazy">
+        ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
+        ${!p.available ? `<div class="out-stock">غير متاح حالياً</div>` : ""}
+      </div>
+      <div class="product-body">
+        <h3>${p.name}</h3>
+        <p>${p.desc}</p>
+        <div class="price-row">
+          <span class="price">${fmt(p.price)}</span>
+          ${p.oldPrice ? `<span class="old-price">${fmt(p.oldPrice)}</span>` : ""}
+          <span class="unit-tag">/${p.unit}</span>
+        </div>
+        <div class="qty-row">
+          <label for="qty-${p.id}">الكمية:</label>
+          <input class="qty-input" id="qty-${p.id}" type="number" min="${p.step}" step="${p.step}"
+                 value="${p.step}" ${!p.available ? "disabled" : ""}>
+          <span class="unit-tag">${p.unit}</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn btn-red add-cart" ${!p.available ? "disabled" : ""}>أضف للسلة 🛒</button>
+          <button class="btn wa-mini wa-quick" ${!p.available ? "disabled" : ""} title="اطلب بالواتساب">💬</button>
+        </div>
+      </div>
+    </article>`).join("");
+
+  // الأحداث
+  grid.querySelectorAll(".product-card").forEach(card => {
+    const id = +card.dataset.id;
+    card.querySelector(".add-cart").addEventListener("click", () => {
+      const qty = readQty(card, getProduct(id));
+      addToCart(id, qty);
+    });
+    card.querySelector(".wa-quick").addEventListener("click", () => {
+      const p = getProduct(id);
+      const qty = readQty(card, p);
+      quickWhatsApp(p, qty);
+    });
+  });
+}
+
+function readQty(card, p) {
+  const input = card.querySelector(".qty-input");
+  let q = parseFloat(input.value);
+  if (isNaN(q) || q < p.step) q = p.step;
+  // تقريب لأقرب خطوة
+  q = Math.round(q / p.step) * p.step;
+  input.value = q;
+  return q;
+}
+
+/* ---------- السلة ---------- */
+let cart = [];
+try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
+
+function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartBadge(); }
+
+function updateCartBadge() {
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  $$(".cart-count").forEach(el => {
+    el.textContent = count;
+    el.style.display = count ? "flex" : "none";
+  });
+}
+
+function addToCart(id, qty) {
+  const p = getProduct(id);
+  const found = cart.find(i => i.id === id);
+  if (found) found.qty = +(found.qty + qty).toFixed(2);
+  else cart.push({ id, qty });
+  saveCart();
+  showToast(`✅ اتضاف "${p.name}" للسلة`);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(i => i.id === id);
+  if (!item) return;
+  const p = getProduct(id);
+  item.qty = +(item.qty + delta).toFixed(2);
+  if (item.qty < p.step) cart = cart.filter(i => i.id !== id);
+  saveCart();
+  renderCartItems();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(i => i.id !== id);
+  saveCart();
+  renderCartItems();
+}
+
+function cartSubtotal() {
+  return cart.reduce((s, i) => s + getProduct(i.id).price * i.qty, 0);
+}
+
+/* ---------- مودال السلة ---------- */
+function openCart() {
+  renderCartItems();
+  $("#cartModal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeCart() {
+  $("#cartModal").classList.remove("open");
+  document.body.style.overflow = "";
+}
+
+function renderCartItems() {
+  const box = $("#cartItems");
+  if (!cart.length) {
+    box.innerHTML = `<div class="cart-empty">🛒 السلة فاضية لسه...<br>اختار من منتجاتنا الطازة وابدأ طلبك!</div>`;
+    $("#checkoutBtn").disabled = true;
+    renderSummary(0);
+    return;
+  }
+  $("#checkoutBtn").disabled = false;
+  box.innerHTML = cart.map(i => {
+    const p = getProduct(i.id);
+    return `
+    <div class="cart-item" data-id="${p.id}">
+      <img src="${p.img}" alt="${p.name}">
+      <div class="cart-item-info">
+        <b>${p.name}</b>
+        <small>${fmt(p.price)} / ${p.unit}</small>
+      </div>
+      <div class="cart-qty">
+        <button class="dec" aria-label="تقليل">−</button>
+        <span>${i.qty} ${p.unit}</span>
+        <button class="inc" aria-label="زيادة">+</button>
+      </div>
+      <span class="cart-item-total">${fmt(p.price * i.qty)}</span>
+      <button class="cart-item-remove" aria-label="حذف">🗑</button>
+    </div>`;
+  }).join("");
+
+  box.querySelectorAll(".cart-item").forEach(el => {
+    const id = +el.dataset.id;
+    el.querySelector(".inc").addEventListener("click", () => changeQty(id, getProduct(id).step));
+    el.querySelector(".dec").addEventListener("click", () => changeQty(id, -getProduct(id).step));
+    el.querySelector(".cart-item-remove").addEventListener("click", () => removeFromCart(id));
+  });
+
+  renderSummary(cartSubtotal());
+}
+
+function renderSummary(subtotal) {
+  const isDelivery = ($("#deliveryMethod")?.value || "توصيل") === "توصيل";
+  const freeDel = subtotal >= CONFIG.minOrderForFreeDelivery && subtotal > 0;
+  const delivery = (!isDelivery || subtotal === 0 || freeDel) ? 0 : CONFIG.deliveryFee;
+  const total = subtotal + delivery;
+  $("#summaryBox").innerHTML = `
+    <div class="summary-row"><span>إجمالي المنتجات</span><span>${fmt(subtotal)}</span></div>
+    <div class="summary-row"><span>التوصيل ${freeDel ? "(مجاني 🎉)" : ""}</span><span>${delivery ? fmt(delivery) : "مجاني"}</span></div>
+    <div class="summary-row total"><span>الإجمالي</span><span>${fmt(total)}</span></div>`;
+  $("#checkoutBtn").textContent = `إتمام الطلب عبر واتساب 💬 — ${fmt(total)}`;
+}
+
+/* ---------- رسالة الواتساب ---------- */
+function quickWhatsApp(p, qty) {
+  const msg =
+`أهلاً ${CONFIG.shopName} 👋
+حابب أطلب:
+• ${p.name} — الكمية: ${qty} ${p.unit} — ${fmt(p.price * qty)}
+شكراً 🌹`;
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+function checkoutWhatsApp() {
+  const name = $("#custName").value.trim();
+  const phone = $("#custPhone").value.trim();
+  const prep = $("#prepSelect").value;
+  const notes = $("#custNotes").value.trim();
+  const method = $("#deliveryMethod").value;
+  const address = $("#custAddress").value.trim();
+
+  if (!name)  { showToast("⚠️ من فضلك اكتب اسمك"); return; }
+  if (!phone) { showToast("⚠️ من فضلك اكتب رقم الموبايل"); return; }
+  if (method === "توصيل" && !address) { showToast("⚠️ من فضلك اكتب عنوان التوصيل"); return; }
+  if (!cart.length) { showToast("🛒 السلة فاضية"); return; }
+
+  const subtotal = cartSubtotal();
+  const isDelivery = ($("#deliveryMethod")?.value || "توصيل") === "توصيل";
+  const freeDel = subtotal >= CONFIG.minOrderForFreeDelivery;
+  const delivery = (!isDelivery || freeDel) ? 0 : CONFIG.deliveryFee;
+  const total = subtotal + delivery;
+
+  const lines = cart.map((i, n) => {
+    const p = getProduct(i.id);
+    return `${n + 1}) ${p.name} — ${i.qty} ${p.unit} × ${fmt(p.price)} = ${fmt(p.price * i.qty)}`;
+  }).join("\n");
+
+  const msg =
+`🛒 طلب جديد من موقع ${CONFIG.shopName}
+
+📦 المنتجات:
+${lines}
+
+💰 إجمالي المنتجات: ${fmt(subtotal)}
+🚚 التوصيل: ${freeDel ? "مجاني 🎉" : fmt(delivery)}
+💵 الإجمالي الكلي: ${fmt(total)}
+
+👤 الاسم: ${name}
+📱 الموبايل: ${phone}
+🚗 طريقة الاستلام: ${method}
+${method === "توصيل" ? `📍 العنوان: ${address}` : "🏪 الاستلام من المحل"}
+🔪 التجهيز المطلوب: ${prep}
+${notes ? `📝 ملاحظات: ${notes}` : ""}
+
+⏰ موعد الطلب: ${new Date().toLocaleString("ar-EG")}`;
+
+  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+}
+
+/* ---------- العروض ---------- */
+function renderOffers() {
+  const grid = $("#offersGrid");
+  grid.innerHTML = CONFIG.offers.map(o => `
+    <div class="offer-card">
+      <img src="${o.img}" alt="${o.title}" loading="lazy">
+      <div class="offer-body">
+        <span class="offer-badge">🔥 ${o.badge}</span>
+        <h3>${o.title}</h3>
+        <p>${o.desc}</p>
+        <div class="offer-price-row">
+          <div><span class="offer-price">${fmt(o.price)}</span><span class="offer-old">${fmt(o.oldPrice)}</span></div>
+          <button class="btn btn-wa offer-wa" data-title="${o.title}" data-price="${o.price}">اطلب العرض 💬</button>
+        </div>
+      </div>
+    </div>`).join("");
+
+  grid.addEventListener("click", e => {
+    const b = e.target.closest(".offer-wa");
+    if (!b) return;
+    const msg = `أهلاً ${CONFIG.shopName} 👋\nحابب أطلب: 🔥 ${b.dataset.title} — ${fmt(b.dataset.price)}`;
+    window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  });
+
+  startCountdown();
+}
+
+function startCountdown() {
+  const endsAt = new Date(CONFIG.offerCountdownEndsAt).getTime();
+  if (isNaN(endsAt)) { $("#countdown").style.display = "none"; return; }
+
+  const tick = () => {
+    const diff = endsAt - Date.now();
+    if (diff <= 0) {
+      $("#countdown").innerHTML = `<div class="count-box"><b>انتهى</b><small>العرض</small></div>`;
+      return;
+    }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor(diff / 3600000) % 24;
+    const m = Math.floor(diff / 60000) % 60;
+    const s = Math.floor(diff / 1000) % 60;
+    $("#countdown").innerHTML = `
+      <div class="count-box"><b>${d}</b><small>يوم</small></div>
+      <div class="count-box"><b>${String(h).padStart(2, "0")}</b><small>ساعة</small></div>
+      <div class="count-box"><b>${String(m).padStart(2, "0")}</b><small>دقيقة</small></div>
+      <div class="count-box"><b>${String(s).padStart(2, "0")}</b><small>ثانية</small></div>`;
+    setTimeout(tick, 1000);
+  };
+  tick();
+}
+
+/* ---------- ليه تختارنا ---------- */
+function renderFeatures() {
+  $("#featuresGrid").innerHTML = CONFIG.features.map(f => `
+    <div class="feature-card">
+      <div class="feature-icon">${f.icon}</div>
+      <h3>${f.title}</h3>
+      <p>${f.desc}</p>
+    </div>`).join("");
+}
+
+/* ---------- المعرض ---------- */
+function renderGallery() {
+  const grid = $("#galleryGrid");
+  grid.innerHTML = CONFIG.gallery.map((g, i) => `
+    <figure class="gallery-item" data-idx="${i}">
+      <img src="${g.img}" alt="${g.caption}" loading="lazy">
+      <figcaption>${g.caption}</figcaption>
+    </figure>`).join("");
+
+  grid.addEventListener("click", e => {
+    const item = e.target.closest(".gallery-item");
+    if (!item) return;
+    const g = CONFIG.gallery[+item.dataset.idx];
+    $("#lightboxImg").src = g.img;
+    $("#lightboxCaption").textContent = g.caption;
+    $("#lightbox").classList.add("open");
+  });
+}
+
+/* ---------- تواصل معنا ---------- */
+function renderContact() {
+  $("#contactAddress").textContent = CONFIG.address;
+  $("#contactHours").textContent = CONFIG.workingHours;
+  $("#contactAreas").textContent = CONFIG.deliveryAreas;
+  const tel = $("#contactPhone");
+  tel.textContent = CONFIG.phone;
+  tel.href = `tel:${CONFIG.phone}`;
+  const wa = $("#contactWhats");
+  wa.textContent = CONFIG.phone;
+  wa.href = `https://wa.me/${CONFIG.whatsapp}`;
+  if(navigator.onLine) $("#gmap").src = CONFIG.googleMapsEmbed;
+  $("#fbLink").href = CONFIG.social.facebook;
+  $("#igLink").href = CONFIG.social.instagram;
+  $("#floatWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("أهلاً، حابب أطلب من " + CONFIG.shopName)}`;
+  $("#callFloat").href = `tel:${CONFIG.phone}`;
+  $("#yearNow").textContent = new Date().getFullYear();
+}
+
+/* ---------- توست ---------- */
+let toastTimer;
+function showToast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
+}
+
+/* ---------- التنقل والمودالات ---------- */
+function setupNav() {
+  const links = $("#navLinks");
+  const toggle = $("#menuToggle");
+  toggle.addEventListener("click", () => links.classList.add("open"));
+  $("#menuClose").addEventListener("click", () => links.classList.remove("open"));
+  links.addEventListener("click", e => {
+    if (e.target.closest("a")) links.classList.remove("open");
+  });
+
+  // تفعيل اللينك النشط أثناء السكرول
+  const secs = $$("section[id]");
+  window.addEventListener("scroll", () => {
+    let current = "";
+    secs.forEach(s => { if (scrollY >= s.offsetTop - 140) current = s.id; });
+    $$(".nav-links a").forEach(a =>
+      a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
+  }, { passive: true });
+}
+
+function setupModals() {
+  $$(".cart-btn").forEach(b => b.addEventListener("click", openCart));
+  $("#cartClose").addEventListener("click", closeCart);
+
+  // التبديل بين التوصيل والاستلام
+  const methodInput = $("#deliveryMethod");
+  const addressField = $("#addressField");
+  $$(".delivery-toggle button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      $$(".delivery-toggle button").forEach(b => b.classList.toggle("active", b === btn));
+      methodInput.value = btn.dataset.m;
+      addressField.style.display = btn.dataset.m === "توصيل" ? "block" : "none";
+      renderSummary(cartSubtotal());
+    });
+  });
+  $("#cartModal").addEventListener("click", e => { if (e.target.id === "cartModal") closeCart(); });
+  $("#checkoutBtn").addEventListener("click", checkoutWhatsApp);
+  $("#lightboxClose").addEventListener("click", () => $("#lightbox").classList.remove("open"));
+  $("#lightbox").addEventListener("click", e => {
+    if (e.target.id === "lightbox") $("#lightbox").classList.remove("open");
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") { closeCart(); $("#lightbox").classList.remove("open"); }
+  });
+}
+
+/* ---------- تشغيل ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  buildHeader();
+  renderHero();
+  renderCategories();
+  renderFilters();
+  renderProducts();
+  renderOffers();
+  renderFeatures();
+  renderGallery();
+  renderContact();
+  setupNav();
+  setupModals();
+  updateCartBadge();
+});
