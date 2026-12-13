@@ -785,3 +785,46 @@ footer p { font-size: .92rem; opacity: .85; }
 @media (max-width:309px) {
   #productsGrid {grid-template-columns:1fr}
 }
+
+/* Pinned section navigation */
+#products { scroll-margin-top:var(--nav-height,110px) }
+#filters {position:sticky;top:var(--nav-height,110px);z-index:50;flex-wrap:nowrap;
+ justify-content:safe center;overflow-x:auto;scrollbar-width:none;gap:7px;
+ background:white;padding:9px 0;margin-bottom:14px;border-bottom:1px solid var(--cream-2)}
+#filters::-webkit-scrollbar{display:none}
+#filters button {flex:none;padding:6px 15px;min-height:41px;white-space:nowrap}
+#productsGrid.by-category {display:block}
+#productsGrid.all-cards .menu-group,#productsGrid.all-cards .menu-group>.products-grid {display:contents}
+#productsGrid.all-cards .menu-heading {display:none}
+.menu-group+.menu-group {margin-top:28px}
+#productsGrid .menu-heading {display:flex;align-items:center;gap:12px;color:var(--green-dark);font-size:1.2rem;margin:0 0 10px}
+#productsGrid .menu-heading::after {content:"";height:1px;background:var(--cream-2);flex:1}
+.by-category .menu-group>.products-grid {display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.by-category .product-card {width:calc((100% - 54px)/4)}
+.by-category .product-card:only-child {width:100%;flex-direction:row}
+.by-category .product-card:only-child .product-img-wrap {width:42%;max-width:425px}
+.by-category .product-card:only-child img {height:100%;object-fit:cover}
+.by-category .menu-group:has(.product-card:only-child),.by-category .menu-group:has(.product-card:nth-child(2):last-child) {max-width:780px;margin-inline:auto}
+.by-category .product-card:first-child:nth-last-child(2),.by-category .product-card:nth-child(2):last-child {width:calc(50% - 9px)}
+@media(max-width:1100px){
+ .by-category .product-card {width:calc((100% - 36px)/3)}
+}
+@media(max-width:900px){
+ .by-category .product-card {width:calc(50% - 9px)}
+}
+@media(max-width:768px){
+ #filters {justify-content:flex-start;gap:6px;margin-bottom:7px;padding:7px 0}
+ #filters button {font-size:.86rem;padding:6px 12px}
+ #productsGrid .menu-heading {font-size:1rem;margin-bottom:7px}
+ .menu-group+.menu-group {margin-top:18px}
+ .by-category .menu-group>.products-grid {gap:12px 10px}
+ #productsGrid.by-category .product-card:not(:only-child) {width:calc(50% - 5px)}
+ #productsGrid.by-category .product-card:only-child .product-img-wrap {width:43%}
+}
+@media(max-width:390px){
+ #productsGrid.by-category .product-card:only-child .product-img-wrap {width:40%}
+}
+@media(max-width:310px){
+ #productsGrid.by-category .product-card {width:100%!important;flex-direction:column}
+ #productsGrid.by-category .product-card:only-child .product-img-wrap {width:100%}
+}

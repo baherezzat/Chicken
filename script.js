@@ -103,40 +103,98 @@ function renderCategories() {
     const card = e.target.closest(".cat-card");
     if (!card) return;
     setFilter(card.dataset.cat);
-    $("#products").scrollIntoView({ behavior: "smooth" });
+
   });
 }
 
 /* ---------- المنتجات والفلاتر ---------- */
-let currentFilter = "all";
+let productGroups = [];
+let showAllProducts = false;
+let currentFilter = '';
+let menuOffset = 0;
 
 function renderFilters() {
   const box = $("#filters");
-  box.innerHTML = `<button class="filter-btn" data-filter="all">كل المنتجات</button>` +
-    CONFIG.categories.map(c => `<button class="filter-btn" data-filter="${c.id}">${c.name}</button>`).join("");
-
+  const grid = $("#productsGrid");
+  const header = $("header");
+  const categories = CONFIG.categories.filter(c => CONFIG.products.some(p => p.cat === c.id));
+  categories.sort((a,b) => Number(b.id === "white") - Number(a.id === "white"));
+  box.setAttribute("role","group");
+  box.setAttribute("aria-label","أقسام المنتجات");
+  box.innerHTML = [{id:"all",name:"كل المنتجات"}, ...categories].map(c =>
+    `<button class="filter-btn" data-filter="${c.id}">${c.name}</button>`).join("");
+  grid.classList.add("by-category");
+  productGroups = categories.map(c => {
+    const group = document.createElement("div");
+    group.className = "menu-group";
+    group.dataset.category = c.id;
+    group.innerHTML = `<h3 class="menu-heading">${c.name}</h3><div class="products-grid"></div>`;
+    const cards = $(".products-grid", group);
+    CONFIG.products.filter(p => p.cat === c.id).forEach(p => {
+      const card = grid.querySelector('[data-id="' + p.id + '"]');
+      if (card) cards.append(card);
+    });
+    grid.append(group);
+    return group;
+  });
   box.addEventListener("click", e => {
-    const b = e.target.closest(".filter-btn");
-    if (b) setFilter(b.dataset.filter);
+    const button = e.target.closest(".filter-btn");
+    if (button) setFilter(button.dataset.filter);
+  });
+  let pending = false;
+  function track() {
+    pending = false;
+    if (showAllProducts || !productGroups.length) return;
+    const line = menuOffset + Math.min(115, Math.max(20,(innerHeight - menuOffset)*.28));
+    let selected = productGroups[0];
+    for (const group of productGroups) {
+      if (group.getBoundingClientRect().top > line) break;
+      selected = group;
+    }
+    highlightCategory(selected.dataset.category);
+  }
+  function resize() {
+    $("#products").style.setProperty("--nav-height",header.offsetHeight+"px");
+    menuOffset = header.offsetHeight + box.offsetHeight;
+    track();
+  }
+  resize();
+  const observer = new ResizeObserver(resize);
+  [header,box,grid].forEach(el=>observer.observe(el));
+  window.addEventListener("scroll", () => {
+    if (!pending) { pending = true; requestAnimationFrame(track); }
+  }, {passive:true});
+}
+
+function highlightCategory(id) {
+  if (id === currentFilter) return;
+  currentFilter = id;
+  const bar = $("#filters");
+  $$(".filter-btn",bar).forEach(b => {
+    const selected = b.dataset.filter === id;
+    b.classList.toggle("active",selected);
+    b.setAttribute("aria-pressed",String(selected));
+    if (selected) {
+      const r = b.getBoundingClientRect(), bounds = bar.getBoundingClientRect();
+      if (r.left < bounds.left || r.right > bounds.right)
+        bar.scrollBy({left:r.left + r.width/2 - bounds.left - bounds.width/2,behavior:"instant"});
+    }
   });
 }
 
-function setFilter(f) {
-  currentFilter = f;
-  $$(".filter-btn").forEach(b => {
-    const selected = b.dataset.filter === f;
-    b.classList.toggle("active", selected);
-    b.setAttribute("aria-pressed", String(selected));
-  });
-  renderProducts();
+function setFilter(id) {
+  const grid = $("#productsGrid");
+  showAllProducts = id === "all";
+  grid.classList.toggle("by-category",!showAllProducts);
+  grid.classList.toggle("all-cards",showAllProducts);
+  const target = productGroups.find(g => g.dataset.category === id) || grid;
+  highlightCategory(id);
+  window.scrollTo({top:scrollY + target.getBoundingClientRect().top - menuOffset - 8,behavior:"instant"});
 }
 
 function renderProducts() {
   const grid = $("#productsGrid");
-  const list = currentFilter === "all"
-    ? CONFIG.products
-    : CONFIG.products.filter(p => p.cat === currentFilter);
-
+  const list = CONFIG.products;
   grid.innerHTML = list.map((p, i) => `
     <article class="product-card" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
       <div class="product-img-wrap">
@@ -530,8 +588,8 @@ document.addEventListener("DOMContentLoaded", () => {
   buildHeader();
   renderHero();
   renderCategories();
+  renderProducts();
   renderFilters();
-  setFilter(CONFIG.categories.some(c => c.id === "white") ? "white" : "all");
   renderOffers();
   renderFeatures();
   renderGallery();
