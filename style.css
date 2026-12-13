@@ -664,8 +664,24 @@ footer p { font-size: .92rem; opacity: .85; }
 @media(max-width:360px){.navbar{gap:6px}.navbar .nav-actions{gap:6px}.navbar .cart-icon{width:28px;height:28px}}
 @media(min-width:769px) and (max-width:880px){.navbar .nav-links{gap:3px}.navbar .nav-links a{white-space:nowrap;font-size:13px;padding-inline:3px}}
 
-/* Keep the original hero order link on mobile. */
+/* Mobile order shortcut */
+.mobile-order { display:none }
 @media (max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px) {
+  html { scroll-padding-bottom:calc(82px + env(safe-area-inset-bottom,0px)) }
+  body { padding-bottom:calc(78px + env(safe-area-inset-bottom,0px)) }
   .float-wa,.call-float { display:none }
   #products { scroll-margin-top:80px }
+  .mobile-order {
+    position:fixed; z-index:880; bottom:0;
+    inset-inline:0; width:100%; min-height:calc(54px + env(safe-area-inset-bottom,0px));
+    padding:0 0 env(safe-area-inset-bottom,0px);
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    background:var(--red); color:white; border:0;
+    border-radius:0; box-shadow:0 -2px 12px #24070726;
+    font:800 1.13rem/1.4 Cairo,sans-serif; cursor:pointer; touch-action:manipulation;
+  }
+  .mobile-order:active {background:var(--red-dark)}
+  body:has(.cart-modal.open,.lightbox.open,.nav-links.open) .mobile-order {display:none}
+  .toast {bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  .hero .hero-dots {bottom:28px}
 }
