@@ -685,3 +685,28 @@ footer p { font-size: .92rem; opacity: .85; }
   .toast {bottom:calc(82px + env(safe-area-inset-bottom,0px))}
   .hero .hero-dots {bottom:28px}
 }
+
+/* Compact phone footer. Let longer addresses and larger text expand naturally. */
+@media (max-width:768px) {
+  footer {padding:16px 0 0;text-align:center}
+  footer .container {max-width:490px}
+  footer .footer-grid {grid-template-columns:minmax(0,1fr);gap:12px;padding-bottom:12px}
+  footer .footer-brand {justify-content:center;gap:9px;margin-bottom:5px}
+  footer .footer-brand img {width:42px;height:42px}
+  footer .footer-brand b {font-size:1.22rem}
+  footer p {font-size:.82rem;line-height:1.6;text-wrap:balance;opacity:.95}
+  footer .footer-title {font-size:.94rem;line-height:1.5;margin-bottom:6px}
+  footer .footer-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  footer .footer-links li,footer .footer-contact li {margin:0}
+  footer .footer-links a {display:grid;place-items:center;min-height:38px;padding:4px 2px;
+    border-radius:8px;background:#ffffff0d;border:1px solid #ffffff21;
+    font-size:clamp(.78rem,3.5vw,.9rem);font-weight:700;line-height:1.5}
+  footer .footer-links a:hover {padding-inline-start:2px;background:#ffffff18}
+  footer .footer-contact {display:grid;grid-template-columns:1fr 1fr;gap:6px 2px}
+  footer .footer-contact li {font-size:clamp(.78rem,3.45vw,.9rem);line-height:1.55;overflow-wrap:anywhere}
+  footer .footer-contact li:first-child {grid-column:1/-1}
+  footer #footerAddress {direction:rtl;max-width:90%;vertical-align:top}
+  footer .footer-contact li:last-child {border-inline-start:1px solid #ffffff35}
+  footer .footer-contact a {font-weight:700}
+  footer .copyright {padding:10px 0;font-size:.75rem;line-height:1.6}
+}
