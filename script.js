@@ -39,7 +39,7 @@ function renderHero() {
   const wrap = $("#heroSlides");
   wrap.innerHTML = heroSlides.map((s, i) => `
     <div class="slide ${i === 0 ? "active" : ""}">
-      <div class="slide-bg"><img src="${s.img}" srcset="${s.img} ${i === 0 ? 1600 : 960}w, images/wide-${i}.webp 3840w" sizes="(max-width: 800px) 100vw, 65vw" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
+      <div class="slide-bg"><img src="${s.img}" srcset="${s.img} ${i === 0 ? 1600 : 960}w, images/wide-${i}.webp 3840w" sizes="100vw" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
       <div class="container">
         <div class="slide-content">
           <span class="slide-kicker">${s.kicker}</span>
