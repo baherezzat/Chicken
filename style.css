@@ -1047,3 +1047,7 @@ footer p { font-size: .92rem; opacity: .85; }
   #productsGrid .product-actions .add-cart {font-size:clamp(.84rem,3.85vw,1rem);min-height:46px;gap:6px}
   .add-cart .add-icon {width:23px;height:23px}
 }
+
+@media (min-width:769px) {
+  #productsGrid .product-actions .add-cart {background:var(--red);color:#fff;box-shadow:0 8px 20px rgba(177,18,28,.3)}
+}
