@@ -189,11 +189,11 @@ function renderProducts() {
   const list = CONFIG.products;
   grid.innerHTML = list.map((p, i) => `
     <article class="product-card" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
-      <button type="button" class="product-img-wrap" aria-label="أضف ${p.name} للسلة" ${!p.available ? "disabled" : ""}>
+      <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
         ${!p.available ? `<span class="out-stock">غير متاح حالياً</span>` : ""}
-      </button>
+      </div>
       <div class="product-body">
         <h3>${p.name}</h3>
         <p>${p.desc}</p>
@@ -212,8 +212,10 @@ function renderProducts() {
           </div>
         </div>
         <div class="product-actions">
-          <button class="btn btn-red add-cart" ${!p.available ? "disabled" : ""}>أضف للسلة 🛒</button>
-          <button class="btn wa-mini wa-quick" ${!p.available ? "disabled" : ""} title="اطلب بالواتساب">💬</button>
+          <button class="btn btn-red add-cart" ${!p.available ? "disabled" : ""}><svg class="add-icon" viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 4h4l3.6 16a2.5 2.5 0 0 0 2.5 2h12.4M7.3 9H29l-3.2 9H9.2"/>
+              <g fill="currentColor" stroke="none"><circle cx="12" cy="27" r="2.35"/><circle cx="24" cy="27" r="2.35"/></g>
+            </svg><span>أضف للسلة</span></button>
         </div>
       </div>
     </article>`).join("");
@@ -237,19 +239,11 @@ function renderProducts() {
       const qty = readQty(card, p);
       if (current) changeQty(id, qty - current.qty);
     });
-    $(".product-img-wrap", card).addEventListener("click", () => {
-      addToCart(id, item() ? p.step : readQty(card, p));
-    });
     $(".add-cart", card).addEventListener("click", () => {
       if (item()) openCart();
       else addToCart(id, readQty(card, p));
     });
     syncMenuItem(id);
-    card.querySelector(".wa-quick").addEventListener("click", () => {
-      const p = getProduct(id);
-      const qty = readQty(card, p);
-      quickWhatsApp(p, qty);
-    });
   });
 }
 
@@ -274,11 +268,8 @@ function syncMenuItem(id) {
   const item = cart.find(i => i.id === id);
   $(".qty-input", card).value = item?.qty ?? p.step;
   const action = $(".add-cart", card);
-  action.textContent = item ? "عرض السلة 🛒" : "أضف للسلة 🛒";
+  $("span", action).textContent = item ? "عرض السلة" : "أضف للسلة";
   action.classList.toggle("in-cart", !!item);
-  $(".product-img-wrap", card).setAttribute("aria-label", item
-    ? `زيادة ${p.name} بمقدار ${p.step} ${p.unit}`
-    : `أضف ${p.name} للسلة`);
 }
 
 function saveCart(id) {
@@ -477,15 +468,6 @@ function renderSummary(subtotal) {
 }
 
 /* ---------- رسالة الواتساب ---------- */
-function quickWhatsApp(p, qty) {
-  const msg =
-`أهلاً ${CONFIG.shopName} 👋
-حابب أطلب:
-• ${p.name} — الكمية: ${qty} ${p.unit} — ${fmt(p.price * qty)}
-شكراً 🌹`;
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-}
-
 function checkoutWhatsApp() {
   const name = $("#custName").value.trim();
   const phone = $("#custPhone").value.trim();
