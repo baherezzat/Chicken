@@ -47,21 +47,13 @@ function renderHero() {
           <p class="slide-desc">${s.desc}</p>
           <div class="slide-cta">
             <a href="#products" class="btn btn-red">🛒 اطلب الآن</a>
-            <a href="#cats" class="btn btn-outline" style="border-color:#fff;color:#fff">تصفح منتجاتنا</a>
+            <a href="#products" class="btn btn-outline" style="border-color:#fff;color:#fff">تصفح منتجاتنا</a>
           </div>
         </div>
       </div>
     </div>`).join("");
 
-  const compactView = matchMedia("(max-width:768px), (max-height:500px) and (pointer:coarse) and (max-width:980px)");
-  const browseLinks = wrap.querySelectorAll('a[href="#cats"]');
-  const syncBrowseLinks = () => browseLinks.forEach(link => {
-    link.hash = compactView.matches ? "#products" : "#cats";
-  });
-  syncBrowseLinks();
-  compactView.addEventListener("change", syncBrowseLinks);
-
-  const dots = $("#heroDots");
+const dots = $("#heroDots");
   dots.innerHTML = heroSlides.map((_, i) =>
     `<button data-slide="${i}" class="${i === 0 ? "active" : ""}" aria-label="شريحة ${i + 1}"></button>`).join("");
 
@@ -292,11 +284,10 @@ function cartSubtotal() {
 }
 
 /* ---------- مودال السلة ---------- */
-const orderMobile = matchMedia("(max-width:768px), (pointer:coarse) and (max-width:1024px)");
 let orderY = 0, orderOpener, viewportFrame, revealTimer;
 function fitOrder() {
   const modal = $("#cartModal");
-  if (!modal.classList.contains("open") || !orderMobile.matches) return;
+  if (!modal.classList.contains("open")) return;
   const view = window.visualViewport;
   if (view && view.scale > 1.05) return;
   const height = Math.floor(view?.height || innerHeight);
@@ -306,7 +297,7 @@ function fitOrder() {
 }
 function revealOrderField() {
   const el = document.activeElement;
-  if (!el?.matches("#cartModal input, #cartModal textarea, #cartModal select") || !orderMobile.matches) return;
+  if (!el?.matches("#cartModal input, #cartModal textarea, #cartModal select")) return;
   const panel = $(".cart-panel"), rect = el.getBoundingClientRect();
   const top = $(".cart-head").getBoundingClientRect().bottom + 8;
   const bottom = panel.getBoundingClientRect().bottom - 12;
@@ -640,10 +631,17 @@ function setupNav() {
 
 function setupModals() {
   setupOrderFields();
-  $("#mobileOrder")?.addEventListener("click", () => {
+  const desktopOrder = document.createElement("button");
+  desktopOrder.type = "button";
+  desktopOrder.className = "btn btn-red desktop-order";
+  desktopOrder.textContent = $("#mobileOrder span").textContent;
+  $(".nav-actions .cart-btn").after(desktopOrder);
+  function startOrder() {
     if (cart.length) return openCart();
     $("#products").scrollIntoView({block: "start"});
-  });
+  }
+  desktopOrder.addEventListener("click", startOrder);
+  $("#mobileOrder").addEventListener("click", startOrder);
   $$(".cart-btn").forEach(b => b.addEventListener("click", openCart));
   $("#cartClose").addEventListener("click", closeCart);
 
