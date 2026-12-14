@@ -717,13 +717,13 @@ footer p { font-size: .92rem; opacity: .85; }
   #contact .section-title {font-size:1.6rem;line-height:1.45;margin-bottom:4px}
   #contact .section-sub {font-size:.85rem;line-height:1.55;text-wrap:balance;margin:0 auto 14px}
   #contact .contact-grid {grid-template-columns:minmax(0,1fr);gap:12px}
-  #contact .contact-card {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:6px 13px 10px;gap:0 8px}
+  #contact .contact-card {display:grid;grid-template-columns:minmax(0,1fr);padding:6px 13px 10px}
   #contact .contact-item {grid-column:1/-1;align-items:center;padding:8px 0;gap:9px;line-height:1.55;font-size:.85rem}
   #contact .contact-icon {flex-basis:32px;height:32px;border-radius:9px;font-size:.95rem}
   #contact .contact-item b {font-size:.88rem}
-  #contact .contact-item:nth-child(2),#contact .contact-item:nth-child(3) {grid-column:auto;position:relative;justify-content:center;gap:6px}
-  #contact .contact-item:nth-child(2) {border-inline-end:1px solid var(--cream-2)}
-  #contact .contact-item a {font-weight:700;font-size:clamp(.76rem,3.55vw,.91rem);line-height:1.55}
+  #contact .contact-item:has(a) {position:relative}
+  #contact .contact-item > div:has(a) {display:flex;flex:1;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 10px}
+  #contact .contact-item a {font-weight:700;font-size:.91rem;line-height:1.55;color:var(--green-dark)}
   #contact .contact-item a::after {position:absolute;inset:0;content:""}
   #contact .contact-socials {grid-column:1/-1;margin:8px 0 0;gap:12px;justify-content:center}
   #contact .contact-socials a {height:40px;width:40px;font-size:1.05rem}
