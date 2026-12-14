@@ -66,7 +66,7 @@ const CONFIG = {
     { id: 11, name: "دبابيس فراخ",             desc: "دبابيس فراخ طازة بتقطيع احترافي وتغليف نظيف", price: 110, oldPrice: null, unit: "كيلو", step: 0.5, img: "images/legs.webp",           cat: "cuts",      available: true },
     { id: 12, name: "أجنحة فراخ",              desc: "أجنحة طازة مثالية للمشويات والأطباق السريعة", price: 75,  oldPrice: null, unit: "كيلو", step: 0.5, img: "images/wings.webp",          cat: "cuts",      available: true },
     { id: 13, name: "مكعبات شيش سادة",               desc: "مكعبات فراخ نيّة من غير تتبيلة، جاهزة لأسياخ الشيش", price: 140, oldPrice: 155, unit: "كيلو", step: 0.5, img: "images/cubes.webp",        cat: "cuts", available: true },
-    { id: 14, name: "كبد وقوانص",              desc: "كبد وقوانص طازة، مغسولة ونظيفة وجاهزة للطبخ", price: 65,  oldPrice: null, unit: "كيلو", step: 0.25, img: "images/liver.webp",          cat: "cuts",      available: true },
+    { id: 14, name: "كبد وقوانص",              desc: "كبد وقوانص طازة، مغسولة ونظيفة وجاهزة للطبخ", price: 65,  oldPrice: null, unit: "كيلو", step: 0.5, img: "images/liver.webp",          cat: "cuts",      available: true },
     { id: 15, name: "شرائح شاورما سادة",             desc: "شرائح فراخ رفيعة نيّة، من غير ملح أو توابل", price: 150, oldPrice: null, unit: "كيلو", step: 0.5, img: "images/strips.webp",       cat: "cuts", available: true },
 
   ],
