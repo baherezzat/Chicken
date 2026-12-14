@@ -815,7 +815,7 @@ footer p { font-size: .92rem; opacity: .85; }
 @media(max-width:768px){
  #filters {justify-content:flex-start;gap:6px;margin-bottom:7px;padding:7px 0}
  #filters button {font-size:.86rem;padding:6px 12px}
- #productsGrid .menu-heading {font-size:1rem;margin-bottom:7px}
+ #productsGrid .menu-heading {font-size:1.1875rem;font-weight:900;line-height:1.55;margin-bottom:7px}
  .menu-group+.menu-group {margin-top:18px}
  .by-category .menu-group>.products-grid {gap:12px 10px}
  #productsGrid.by-category .product-card:not(:only-child) {width:calc(50% - 5px)}
