@@ -1013,3 +1013,34 @@ footer p { font-size: .92rem; opacity: .85; }
   }
   #filters [data-filter="all"]:not(.active) {border-color:var(--green);color:var(--green-dark)}
 }
+
+/* Product photos and quantity controls */
+button.product-img-wrap {display:block;flex:none;width:100%;border:0;padding:0;background:transparent;cursor:pointer;font:inherit;touch-action:manipulation}
+button.product-img-wrap:disabled {cursor:not-allowed}
+button.product-img-wrap:focus-visible {outline:3px solid var(--gold);outline-offset:-4px}
+.by-category .product-card:only-child button.product-img-wrap img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#productsGrid .product-body {min-width:0}
+#productsGrid .qty-row:has(.menu-stepper) {gap:4px 10px;justify-content:space-between}
+.menu-stepper {display:grid;grid-template-columns:40px minmax(0,1fr) 40px;direction:ltr;flex:1 1 142px;max-width:182px;align-items:center;background:white;border-radius:11px;box-shadow:inset 0 0 0 1px var(--cream-2)}
+#productsGrid .menu-stepper .qty-input {appearance:textfield;min-width:0;max-width:none;width:100%;border:0;background:transparent;padding:0;font-size:16px;height:40px;line-height:1.25;border-radius:4px}
+.menu-stepper input::-webkit-inner-spin-button,.menu-stepper input::-webkit-outer-spin-button {-webkit-appearance:none;margin:0}
+.menu-stepper button,#cartModal .cart-qty button {display:grid;place-items:center;border:none;cursor:pointer;border-radius:10px;line-height:1;font:700 22px/1 Arial,sans-serif;touch-action:manipulation}
+.menu-stepper button {height:40px}
+.menu-stepper .inc,#cartModal .cart-qty .inc {background:var(--green-dark);color:white}
+.menu-stepper .dec,#cartModal .cart-qty .dec {background:var(--cream-2);color:var(--green-dark)}
+.menu-stepper button:active,#cartModal .cart-qty button:active {background:var(--red);color:white}
+.menu-stepper button:disabled {opacity:.5;cursor:default}
+.menu-stepper :focus-visible {outline:2px solid var(--red);outline-offset:-2px}
+#cartModal .cart-qty {direction:ltr}
+#cartModal .cart-qty span {direction:rtl}
+#productsGrid .add-cart.in-cart {background:var(--green-dark);box-shadow:none}
+@media(max-width:768px) {
+  #productsGrid .qty-row:has(.menu-stepper) {flex-direction:column;align-items:stretch;gap:4px}
+  #productsGrid .menu-stepper {flex:none;width:100%;max-width:240px}
+}
+@media(max-width:375px) {
+  .menu-stepper {grid-template-columns:35px minmax(0,1fr) 35px}
+}
+@media(max-width:310px) {
+  #productsGrid.by-category .product-card:only-child button.product-img-wrap img {position:static;height:auto}
+}
