@@ -189,11 +189,11 @@ function renderProducts() {
   const list = CONFIG.products;
   grid.innerHTML = list.map((p, i) => `
     <article class="product-card" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
-      <div class="product-img-wrap">
+      <button type="button" class="product-img-wrap" aria-label="أضف ${p.name} للسلة" ${!p.available ? "disabled" : ""}>
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<div class="out-stock">غير متاح حالياً</div>` : ""}
-      </div>
+        ${!p.available ? `<span class="out-stock">غير متاح حالياً</span>` : ""}
+      </button>
       <div class="product-body">
         <h3>${p.name}</h3>
         <p>${p.desc}</p>
@@ -203,10 +203,13 @@ function renderProducts() {
           <span class="unit-tag">/${p.unit}</span>
         </div>
         <div class="qty-row">
-          <label for="qty-${p.id}">الكمية:</label>
-          <input class="qty-input" id="qty-${p.id}" type="number" min="${p.step}" step="${p.step}"
-                 value="${p.step}" ${!p.available ? "disabled" : ""}>
-          <span class="unit-tag">${p.unit}</span>
+          <label for="qty-${p.id}">الكمية (${p.unit})</label>
+          <div class="menu-stepper">
+            <button type="button" class="dec" aria-label="تقليل كمية ${p.name}" ${!p.available ? "disabled" : ""}>−</button>
+            <input class="qty-input" id="qty-${p.id}" type="number" inputmode="decimal" min="${p.step}" step="${p.step}"
+                   value="${p.step}" ${!p.available ? "disabled" : ""}>
+            <button type="button" class="inc" aria-label="زيادة كمية ${p.name}" ${!p.available ? "disabled" : ""}>+</button>
+          </div>
         </div>
         <div class="product-actions">
           <button class="btn btn-red add-cart" ${!p.available ? "disabled" : ""}>أضف للسلة 🛒</button>
@@ -218,10 +221,30 @@ function renderProducts() {
   // الأحداث
   grid.querySelectorAll(".product-card").forEach(card => {
     const id = +card.dataset.id;
-    card.querySelector(".add-cart").addEventListener("click", () => {
-      const qty = readQty(card, getProduct(id));
-      addToCart(id, qty);
+    const p = getProduct(id);
+    if (!p.available) return;
+    const input = $(".qty-input", card);
+    const item = () => cart.find(i => i.id === id);
+    const stepBy = delta => {
+      if (item()) return changeQty(id, delta);
+      input.value = Math.max(p.step, +(readQty(card, p) + delta).toFixed(2));
+    };
+    $(".inc", card).addEventListener("click", () => stepBy(p.step));
+    $(".dec", card).addEventListener("click", () => stepBy(-p.step));
+    input.addEventListener("change", () => {
+      const current = item();
+      if (input.value === "") input.value = current?.qty ?? p.step;
+      const qty = readQty(card, p);
+      if (current) changeQty(id, qty - current.qty);
     });
+    $(".product-img-wrap", card).addEventListener("click", () => {
+      addToCart(id, item() ? p.step : readQty(card, p));
+    });
+    $(".add-cart", card).addEventListener("click", () => {
+      if (item()) openCart();
+      else addToCart(id, readQty(card, p));
+    });
+    syncMenuItem(id);
     card.querySelector(".wa-quick").addEventListener("click", () => {
       const p = getProduct(id);
       const qty = readQty(card, p);
@@ -244,7 +267,25 @@ function readQty(card, p) {
 let cart = [];
 try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
 
-function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateCartBadge(); }
+function syncMenuItem(id) {
+  const card = document.querySelector('#productsGrid .product-card[data-id="' + id + '"]');
+  if (!card) return;
+  const p = getProduct(id);
+  const item = cart.find(i => i.id === id);
+  $(".qty-input", card).value = item?.qty ?? p.step;
+  const action = $(".add-cart", card);
+  action.textContent = item ? "عرض السلة 🛒" : "أضف للسلة 🛒";
+  action.classList.toggle("in-cart", !!item);
+  $(".product-img-wrap", card).setAttribute("aria-label", item
+    ? `زيادة ${p.name} بمقدار ${p.step} ${p.unit}`
+    : `أضف ${p.name} للسلة`);
+}
+
+function saveCart(id) {
+  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
+  updateCartBadge();
+  syncMenuItem(id);
+}
 
 function updateCartBadge() {
   const count = cart.reduce((s, i) => s + i.qty, 0);
@@ -259,24 +300,31 @@ function addToCart(id, qty) {
   const found = cart.find(i => i.id === id);
   if (found) found.qty = +(found.qty + qty).toFixed(2);
   else cart.push({ id, qty });
-  saveCart();
-  showToast(`✅ اتضاف "${p.name}" للسلة`);
+  saveCart(id);
+  showToast(`✅ ${p.name} في السلة · ${found?.qty ?? qty} ${p.unit}`);
 }
 
 function changeQty(id, delta) {
   const item = cart.find(i => i.id === id);
   if (!item) return;
   const p = getProduct(id);
-  item.qty = +(item.qty + delta).toFixed(2);
-  if (item.qty < p.step) cart = cart.filter(i => i.id !== id);
-  saveCart();
-  renderCartItems();
+  const qty = +(item.qty + delta).toFixed(2);
+  if (qty < p.step) return removeFromCart(id);
+  item.qty = qty;
+  saveCart(id);
+  if ($("#cartModal").classList.contains("open")) {
+    const row = document.querySelector('#cartItems .cart-item[data-id="' + id + '"]');
+    $(".cart-qty span", row).textContent = qty + " " + p.unit;
+    $(".cart-item-total", row).textContent = fmt(p.price * qty);
+    renderSummary(cartSubtotal());
+  }
 }
 
 function removeFromCart(id) {
   cart = cart.filter(i => i.id !== id);
-  saveCart();
-  renderCartItems();
+  saveCart(id);
+  if ($("#cartModal").classList.contains("open")) renderCartItems();
+  else showToast("تم حذف " + getProduct(id).name + " من السلة");
 }
 
 function cartSubtotal() {
@@ -397,9 +445,9 @@ function renderCartItems() {
         <small>${fmt(p.price)} / ${p.unit}</small>
       </div>
       <div class="cart-qty">
-        <button class="dec" aria-label="تقليل">−</button>
-        <span>${i.qty} ${p.unit}</span>
-        <button class="inc" aria-label="زيادة">+</button>
+        <button class="dec" aria-label="تقليل كمية ${p.name}">−</button>
+        <span aria-live="polite">${i.qty} ${p.unit}</span>
+        <button class="inc" aria-label="زيادة كمية ${p.name}">+</button>
       </div>
       <span class="cart-item-total">${fmt(p.price * i.qty)}</span>
       <button class="cart-item-remove" aria-label="حذف">🗑</button>
