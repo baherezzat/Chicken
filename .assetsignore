@@ -1,0 +1,9 @@
+worker.mjs
+wrangler.toml
+.wrangler
+.git
+.gitignore
+node_modules
+.assetsignore
+.dev.vars*
+.env*
