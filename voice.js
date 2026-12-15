@@ -148,7 +148,7 @@ main{padding:14px 16px 6px}
 #choices:empty{display:none}
 #choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:15px;background:#eff6ec;border-radius:20px}
 #heard{font-size:14px;color:#625c53;overflow-wrap:anywhere}
-#engine small{font-size:13px;line-height:1.5} #switchEngine{font-size:14px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
+#engine small{font-size:13px;line-height:1.5} #switchEngine,#modeMic{font-size:14px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
 #skipReply{width:100%;color:var(--green-dark);background:#f4eedc;min-height:44px;margin-top:8px}
 #skipReply[hidden]{display:none}
 #micLevel{width:100%;height:9px;display:block;margin:10px 0 0;border:0;accent-color:var(--green-dark)}#micLevel[hidden]{display:none}#listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:17px}
@@ -167,7 +167,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:15px;
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
 <main>
 <div id="prompt" role="status"></div><div id="heard"></div>
-<div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص وفهم أسئلة المنيو. تقدر تكتب في أي وقت.</small><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
+<div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص وفهم أسئلة المنيو. تقدر تكتب في أي وقت.</small><button type="button" hidden id="modeMic">تسجيل يدوي</button><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
 <button id="skipReply" hidden type="button">اتكلم دلوقتي</button>
 <progress id="micLevel" max="1" value="0" aria-label="مستوى صوت الميكروفون" hidden></progress><button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
@@ -211,6 +211,7 @@ function speakInfo(message){
  try{synth.speak(u)}catch{finish()}
 }
 function hush(){
+  if(replyNode){replyNode.onended=null;try{replyNode.stop();replyNode.disconnect()}catch{}replyNode=null}
   if(talking){talking=null;generation++;window.speechSynthesis.cancel()}
   el("#skipReply").hidden=true;
   generation++;clearTimeout(playbackTimer);
@@ -236,6 +237,18 @@ function playPrompt(message){
   };
   if(running)el("#skipReply").hidden=false;
   if(running)status("المساعد بيرد… اضغط للإيقاف");
+  if(appleMobile&&running&&cloud&&ctx?.state==="running"){
+    const c=ctx;
+    playbackTimer=setTimeout(finish,2500);
+    c.decodeAudioData(Uint8Array.from(atob(clip),x=>x.charCodeAt(0)).buffer).then(buffer=>{
+      if(token!==generation||ctx!==c)return;
+      const src=replyNode=c.createBufferSource();
+      src.buffer=buffer;src.connect(c.destination);src.onended=finish;
+      clearTimeout(playbackTimer);playbackTimer=setTimeout(finish,buffer.duration*1000+800);
+      src.start();
+    }).catch(finish);
+    return;
+  }
   player.onended=player.onerror=finish;
   player.onpause=()=>{if(player.paused&&player.currentTime>0)finish()};
   playbackTimer=setTimeout(finish,2500);
@@ -721,6 +734,8 @@ function status(text){
   listen.setAttribute("aria-pressed",String(running));
   listen.querySelector("span").textContent=text;
 }
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let manualMic=false,compatCapture=false,replyNode=null;
 let cloud=false,stream,ctx,session=0,manualUntil=0;
 function releaseMic(){
  session++;
@@ -749,7 +764,7 @@ function wav(parts,rate){
 }
 const processors=new WeakMap();
 async function captureNode(c){
- if(c.audioWorklet&&window.AudioWorkletNode){
+ if(!compatCapture&&c.audioWorklet&&window.AudioWorkletNode){
   if(!processors.has(c))processors.set(c,(async()=>{
    const source=`class ShopMic extends AudioWorkletProcessor{
     constructor(){super();this.reset()}
@@ -774,21 +789,28 @@ class CloudTurn {
   this.closed=true;this.detach();this.controller?.abort();
  }
  detach(){
-  if(this.node){el("#micLevel").hidden=true;if(this.node.port){this.node.port.onmessage=null;this.node.port.close()}else this.node.onaudioprocess=null;this.node.disconnect();this.src.disconnect();this.node=null}
+  clearInterval(this.check);
+  if(this.node){el("#micLevel").hidden=true;if(this.node.port){this.node.port.onmessage=null;this.node.port.close()}else this.node.onaudioprocess=null;this.node.disconnect();this.src?.disconnect();this.node=null}
  }
  async start(){
   const id=session;
   try{
-   ctx??=new (window.AudioContext||window.webkitAudioContext)();
-   await ctx.resume();
-   if(this.closed||session!==id)return;
-   if(!stream?.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled)){
-    const micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+   const c=ctx??=new (window.AudioContext||window.webkitAudioContext)();
+   // Start both on the original tap. A pending permission sheet can suspend Web Audio.
+   const wake=()=>{if(c.state!=="running")c.resume().catch(()=>{})};
+   wake();
+   if(!stream?.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled&&!t.muted)){
+    stream?.getTracks().forEach(t=>t.stop());stream=null;
+    const micStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(this.closed||session!==id){micStream.getTracks().forEach(t=>t.stop());return}
     stream=micStream;
     micStream.getAudioTracks()[0].onended=()=>{if(session===id&&running)pause("الميكروفون اتفصل. وصّله واضغط عشان نكمّل.")};
    }
-   const c=ctx,rate=c.sampleRate,node=await captureNode(c);
+   if(this.closed||session!==id)return;
+   wake();
+   const track=stream.getAudioTracks()[0];
+   const rate=c.sampleRate;
+   const node=await captureNode(c);
    if(this.closed||session!==id){node.disconnect();node.port?.close();return}
    this.node=node;
    this.src=c.createMediaStreamSource(stream);
@@ -801,13 +823,40 @@ class CloudTurn {
     if(quiet<.26)parts.push(new Float32Array(Math.floor(rate*.26)));
     this.send(wav(parts,rate));
    };
+   let lastFrame=performance.now(),opened=false,blocked=0;
+   this.check=setInterval(()=>{
+     if(this.closed||!this.node)return;
+     const stalled=performance.now()-lastFrame>1700;
+     if(track.muted||c.state!=="running"||stalled){
+       if(!blocked){status("برجّع اتصال الميكروفون…");wake()}
+       if(++blocked>=5){
+        if(stalled&&node.port&&!track.muted&&c.state==="running"&&!started&&!compatCapture){
+         compatCapture=true;stop();return setTimeout(()=>{if(running&&!active&&dialog.open&&session===id)beginTurn()},60)
+        }
+        pause("الميكروفون اتوقف. اضغط للمتابعة من نفس الخطوة.");
+       }
+     }else if(blocked){blocked=0;status(manualMic?"بتسجّل… اضغط لإنهاء الكلام":"بسمعك… اضغط لما تخلّص")}
+   },400);
    const processFrame=p=>{
     if(this.closed||!this.node)return;
+    lastFrame=performance.now();
+    if(track.muted||c.state!=="running")return;
+    if(!opened){opened=true;this.onstart()}
     const dt=p.length/rate;
     let rms=0;for(const x of p)rms+=x*x;
     rms=Math.sqrt(rms/p.length);
     if(++frames%3===0)meter.value=Math.min(1,Math.sqrt(rms*9));
     parts.push(p);
+    if(manualMic){
+     peak=Math.max(rms,peak);
+     if(!started){
+      started=true;this.onspeechstart();
+      this.finish=()=>{if(peak<.00035)return pause("مفيش صوت واضح في التسجيل. اتأكد إن الميكروفون شغّال وجرب تاني.");finish()};
+      status("بتسجّل… اضغط لإنهاء الكلام");
+     }
+     if(parts.length*dt>=21.5)this.finish();
+     return;
+    }
     recent.push(rms);if(recent.length>Math.ceil(.9/dt))recent.shift();
     if(recent.length>=9&&frames%4===0){
      const floor=recent.slice().sort((a,b)=>a-b)[Math.floor(recent.length*.18)];
@@ -843,7 +892,7 @@ class CloudTurn {
    };
    if(node.port)node.port.onmessage=e=>processFrame(e.data);
    else node.onaudioprocess=e=>processFrame(e.inputBuffer.getChannelData(0).slice());
-   this.src.connect(node);node.connect(c.destination);this.onstart();
+   this.src.connect(node);node.connect(c.destination);
   }catch(e){if(!this.closed)this.onerror({error:e.name==="NotAllowedError"?"not-allowed":"audio-capture"})}
  }
  async send(body){
@@ -866,6 +915,7 @@ function pause(reason=""){
 }
 function resumeAfter(delay=90){
   clearTimeout(restartTimer);
+  if(manualMic&&cloud&&running){pause();status("سجّل ردّك");return}
   if(!running||!dialog.open||document.hidden)return;
   status("لحظة… اضغط للإيقاف");
   restartTimer=setTimeout(beginTurn,Math.max(delay,manualUntil-Date.now()));
@@ -931,6 +981,7 @@ function beginTurn(){
   };
   rec.onstart=()=>{
     if(!valid())return;
+    deadline=Date.now()+16000;
     status("بسمعك… اضغط للإيقاف");
     watchdog(10000);
   };
@@ -977,7 +1028,8 @@ function beginTurn(){
   rec.onerror=e=>retry(e.error);
   rec.onend=()=>{if(valid()){clearTimeout(timer);timer=setTimeout(()=>retry("end"),240)}};
   status("بفتح الميكروفون… اضغط للإيقاف");
-  watchdog(cloud?15000:5500);
+  if(cloud)deadline=Date.now()+32000;
+  watchdog(cloud?30000:5500);
   try{rec.start()}catch{retry("start")}
 }
 const nativeNotice=el("#notice").textContent;
@@ -985,11 +1037,18 @@ function setEngine(enabled){
  cloud=enabled;
  listen.hidden=!Recognition&&!cloud;
  el("#switchEngine").hidden=!Recognition;
+ el("#modeMic").hidden=!cloud||!appleMobile;
  el("#engine").querySelector("small").hidden=!cloud;
  el("#switchEngine").textContent=cloud?"استخدم صوت المتصفح":"استخدم Whisper";
  el("#notice").textContent=cloud?"اتكلم لما تظهر «بسمعك». صوت المساعد مولّد بالذكاء الاصطناعي.":nativeNotice;
  status(cloud?"ابدأ مع Whisper":"ابدأ المحادثة");
 }
+el("#modeMic").onclick=()=>{
+ pause();manualMic=!manualMic;
+ el("#modeMic").textContent=manualMic?"ارجع للسماع التلقائي":"تسجيل يدوي";
+ el("#heard").textContent=manualMic?"اضغط لبدء التسجيل، واتكلم بعد ظهور «بتسجّل». اضغط تاني لما تخلص.":"السماع التلقائي شغّال. اضغط عشان تكمّل.";
+ status(manualMic?"ابدأ التسجيل":"ابدأ مع Whisper");
+};
 el("#switchEngine").onclick=()=>{pause();setEngine(!cloud)};
 if(navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext)&&location.protocol==="https:"){
  fetch("/api/voice/status?v=1",{cache:"no-store"}).then(r=>r.json()).then(data=>{
