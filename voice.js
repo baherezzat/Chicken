@@ -148,6 +148,7 @@ main{padding:14px 16px 6px}
 #choices:empty{display:none}
 #choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:14px;background:#eff6ec;border-radius:20px}
 #heard{font-size:13px;color:#625c53;overflow-wrap:anywhere}
+#engine small{font-size:12px;line-height:1.5} #switchEngine{font-size:13px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
 #skipReply{width:100%;color:var(--green-dark);background:#f4eedc;min-height:44px;margin-top:8px}
 #skipReply[hidden]{display:none}
 #listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:16px}
@@ -166,6 +167,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
 <main>
 <div id="prompt" role="status"></div><div id="heard"></div>
+<div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص. تقدر تكتب في أي وقت.</small><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
 <button id="skipReply" hidden type="button">اتكلم دلوقتي</button>
 <button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
@@ -276,7 +278,7 @@ function stop(){
   clearTimeout(timer);
   const old=active;active=null;
   if(old){try{old.abort()}catch{}}
-  if(!running)status("ابدأ المحادثة");
+  if(!running)status(cloud?"ابدأ مع Whisper":"ابدأ المحادثة");
 }
 function dismiss(){
   options();
@@ -482,9 +484,89 @@ function status(text){
   listen.setAttribute("aria-pressed",String(running));
   listen.querySelector("span").textContent=text;
 }
+let cloud=false,stream,ctx,session=0;
+function releaseMic(){
+ session++;
+ stream?.getTracks().forEach(t=>t.stop());stream=null;
+ ctx?.close().catch(()=>{});ctx=null;
+}
+function wav(parts,rate){
+ const src=new Float32Array(parts.reduce((n,p)=>n+p.length,0));
+ let off=0;
+ for(const p of parts){src.set(p,off);off+=p.length}
+ const samples=Math.floor(src.length*16000/rate);
+ const buf=new ArrayBuffer(44+samples*2),v=new DataView(buf);
+ v.setUint32(0,0x52494646);v.setUint32(4,buf.byteLength-8,true);v.setUint32(8,0x57415645);
+ v.setUint32(12,0x666d7420);v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+ v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);
+ v.setUint32(36,0x64617461);v.setUint32(40,samples*2,true);
+ for(let i=0;i<samples;i++){
+  const a=Math.floor(i*rate/16000),b=Math.max(a+1,Math.floor((i+1)*rate/16000));
+  let x=0;for(let j=a;j<b;j++)x+=src[j];
+  v.setInt16(44+i*2,Math.max(-1,Math.min(1,x/(b-a)))*32767,true);
+ }
+ return buf;
+}
+class CloudTurn {
+ abort(){
+  this.closed=true;this.detach();this.controller?.abort();
+ }
+ detach(){
+  if(this.node){this.node.onaudioprocess=null;this.node.disconnect();this.src.disconnect();this.node=null}
+ }
+ async start(){
+  const id=session;
+  try{
+   ctx??=new (window.AudioContext||window.webkitAudioContext)();
+   await ctx.resume();
+   if(this.closed||session!==id)return;
+   if(!stream?.getAudioTracks().some(t=>t.readyState==="live")){
+    const micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(this.closed||session!==id){micStream.getTracks().forEach(t=>t.stop());return}
+    stream=micStream;
+   }
+   this.src=ctx.createMediaStreamSource(stream);
+   const node=this.node=ctx.createScriptProcessor(2048,1,1),rate=ctx.sampleRate,dt=2048/rate;
+   let parts=[],quiet=0,talk=0,started=false,noise=.002,hot=0;
+   node.onaudioprocess=e=>{
+    if(this.closed||!this.node)return;
+    const p=e.inputBuffer.getChannelData(0).slice();
+    let rms=0;for(const x of p)rms+=x*x;
+    rms=Math.sqrt(rms/p.length);
+    parts.push(p);
+    const voiced=rms>Math.max(.007,Math.min(.04,noise*3));
+    if(!started){
+     if(!voiced)noise=noise*.9+rms*.1;
+     if(parts.length*dt>.42)parts.shift();
+     hot=voiced?hot+dt:0;
+     if(hot<.075)return;
+     started=true;this.onspeechstart();
+    }
+    quiet=voiced?0:quiet+dt;if(voiced)talk+=dt;
+    if(quiet>(stage==="address"||stage==="phone"?1.25:.88)){
+     if(talk<.095){started=false;hot=talk=quiet=0;parts=[];return}
+     this.detach();this.onspeechend();this.send(wav(parts,rate));
+    }else if(parts.length*dt>22.8)this.onerror({error:"too-long"});
+   };
+   this.src.connect(node);node.connect(ctx.destination);this.onstart();
+  }catch(e){if(!this.closed)this.onerror({error:e.name==="NotAllowedError"?"not-allowed":"audio-capture"})}
+ }
+ async send(body){
+  this.controller=new AbortController();
+  try{
+   const res=await fetch("/api/voice/transcribe",{method:"POST",headers:{"Content-Type":"audio/wav","X-Voice-Consent":"yes","X-Menu":stage==="order"&&!draftToCheck?"1":"0"},body,signal:this.controller.signal});
+   if(!res.ok)throw Error();
+   const {text}=await res.json();
+   if(this.closed)return;
+   if(!text||/بيضا.*ولا بلدي.*ولا ساسو/.test(norm(text)))return this.onerror({error:"no-speech"});
+   this.onresult({results:[Object.assign([{transcript:text}],{isFinal:true})]});
+  }catch{if(!this.closed)this.onerror({error:"cloud-error"})}
+ }
+}
 function pause(reason=""){
+  releaseMic();
   running=false;retries=0;
-  stop();hush();status("ابدأ المحادثة");
+  stop();hush();status(cloud?"ابدأ مع Whisper":"ابدأ المحادثة");
   if(reason)el("#heard").textContent=reason;
 }
 function resumeAfter(delay=90){
@@ -496,7 +578,7 @@ function resumeAfter(delay=90){
 function beginTurn(){
   if(!running||active||!dialog.open||document.hidden)return;
   let rec;
-  try {rec=new Recognition()} catch {return pause("الميكروفون غير متاح. تقدر تكتب طلبك.")}
+  try {rec=cloud?new CloudTurn():new Recognition()} catch {return pause("الميكروفون غير متاح. تقدر تكتب طلبك.")}
   active=rec;
   rec.lang="ar-EG";
   rec.continuous=false;
@@ -533,7 +615,10 @@ function beginTurn(){
       return;
     }
     stop();
+    if(cloud&&code==="timeout"&&heardSpeech)return pause("الرد اتأخّر. جرّب تاني أو اختار صوت المتصفح أو اكتب الطلب.");
     const errors={
+      "cloud-error":"Whisper مش متاح دلوقتي. اختار صوت المتصفح أو كمّل كتابة.",
+      "too-long":"الطلب طويل، قسّمه على مرتين.",
       "not-allowed":"اسمح للمتصفح باستخدام الميكروفون، أو اكتب ردّك.",
       "service-not-allowed":"خدمة الصوت غير متاحة. تقدر تكمّل بالكتابة.",
       "audio-capture":"تأكد إن الميكروفون متاح وجرّب تاني.",
@@ -555,7 +640,7 @@ function beginTurn(){
     watchdog(10000);
   };
   rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(stage==="address"?22000:15000)}};
-  rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");deadline=Date.now()+4900;watchdog(4800)}};
+  rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");deadline=Date.now()+(cloud?9100:4900);watchdog(cloud?9000:4800)}};
   rec.onresult=e=>{
     if(!valid())return;
     const results=Array.from(e.results);
@@ -585,8 +670,24 @@ function beginTurn(){
   rec.onerror=e=>retry(e.error);
   rec.onend=()=>{if(valid()){clearTimeout(timer);timer=setTimeout(()=>retry("end"),240)}};
   status("بفتح الميكروفون… اضغط للإيقاف");
-  watchdog(5500);
+  watchdog(cloud?15000:5500);
   try{rec.start()}catch{retry("start")}
+}
+const nativeNotice=el("#notice").textContent;
+function setEngine(enabled){
+ cloud=enabled;
+ listen.hidden=!Recognition&&!cloud;
+ el("#switchEngine").hidden=!Recognition;
+ el("#engine").querySelector("small").hidden=!cloud;
+ el("#switchEngine").textContent=cloud?"استخدم صوت المتصفح":"استخدم Whisper";
+ el("#notice").textContent=cloud?"اتكلم لما تظهر «بسمعك». صوت المساعد مولّد بالذكاء الاصطناعي.":nativeNotice;
+ status(cloud?"ابدأ مع Whisper":"ابدأ المحادثة");
+}
+el("#switchEngine").onclick=()=>{pause();setEngine(!cloud)};
+if(navigator.mediaDevices?.getUserMedia&&(window.AudioContext||window.webkitAudioContext)&&location.protocol==="https:"){
+ fetch("/api/voice/status?v=1",{cache:"no-store"}).then(r=>r.json()).then(data=>{
+  if(data.ready&&!running&&(!dialog.open||(!input.value&&stage==="order"&&!cart.length))){el("#engine").hidden=false;setEngine(true)}
+ }).catch(()=>{});
 }
 listen.hidden=!Recognition;
 if(!Recognition)el("#notice").textContent="الصوت غير مدعوم في المتصفح ده. اكتب طلبك هنا أو استخدم المنيو.";
