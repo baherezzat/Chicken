@@ -27,47 +27,90 @@ const products = [
   [12,"اجنحه|جوانح|جناحات|جناح"],[13,"(?:مكعبات )?شيش(?: طاووق| طاووك| ساده)?"],
   [15,"(?:شرائح )?شاورما(?: ساده)?"],["chicken","فراخ|فرخه|دجاج"],["duck","بط|بطه"]
 ].map(([id,re])=>[id,new RegExp("(?:^| )(?:ال)?(?:"+re+")"+(id>=8?"(?: (?:ال)?فراخ)?":"")+"(?= |$)")]);
-function quantity(s,p) {
-  if(!s)return null;
-  const pair = p?.unit==="جوز";
-  if(pair?/كيلو|كجم|كغ|نص|نصف/.test(s):/جوز|ازواج|زوج/.test(s))throw Error(pair?"الحمام بالجوز، محتاج كام جوز؟":"الصنف ده بالكيلو.");
-  s=s.replace(/كيلو جرام|كيلوجرام|كيلو غرام|كيلوغرام|كيلوات|كجم|كغ/g,"كيلو")
-    .replace(/كيلوين|جوزين|زوجين/g,"2").replace(/نصف/g,"نص").replace(/(?:^| )و ?نص$/," +نص")
-    .replace(/^(?:ال)?(?:كيلو|جوز|زوج)(?= |$)/,"1").replace(/1 (?:واحد|1)$/,"1");
-  if(/^(?:500 جرام|500 غرام)$/.test(s))s="0.5";
-  s=s.replace(/ *(?:كيلو|ازواج|جوز|زوج)(?= |$)/g,"").trim();
-  const half=s.endsWith(" +نص");
-  if(half)s=s.slice(0,-4);
-  const n=(s==="نص" ? .5:Object.hasOwn(numbers,s)?numbers[s]:/^\d+(?:\.\d+)?$/.test(s)?Number(s):NaN)+(half ? .5:0);
-  if(!Number.isFinite(n)||n<=0||!Number.isSafeInteger(n/(p?.step||.5)))throw Error(pair?"قول عدد صحيح من أجواز الحمام.":"قول الكمية بنص كيلو أو مضاعفاته، زي كيلو ونص.");
-  return n;
+// Normalize spoken menu phrases separately from names, addresses and phones.
+function spoken(s){
+  return s.replace(/(\d)(?=[ا-ي])/g,"$1 ").replace(/([ا-ي])(?=\d)/g,"$1 ")
+    .replace(/(?:^| )(?:والنصف|ونصف|و نص|و نصف|ونص)(?= |$)/g," ونص")
+    .replace(/(?:^| )(?:كبد|كبده|الكبد|الكبده) و ?(?:ال)?قوانص/g," قوانص")
+    .replace(/(?:^| )(?:كيلو ?جرام|كيلو ?غرام|كيلوجرامات|كيلوهات|كيلوات|كيلوا|كيلو ?غرامات|كجم|كغ|كيلو ?جرامات|kg)(?= |$)/g," كيلو")
+    .replace(/(?:^| )(?:كيلين|كيلوان|كيلو ?ين)(?= |$)/g," 2 كيلو")
+    .replace(/(?:^| )(?:اتنين|اثنين|اثنان|تنين) كيلو(?= |$)/g," 2 كيلو")
+    .replace(/(?:^| )(?:ال)?(?:بانيه|باني|بانيا|بنيه|بانيهه|بانية|بانيي|بانيهات|بانيهي)(?= |$)/g," بانيه")
+    .replace(/(?:^| )(?:ال)?(?:فراخ|فراخات|دجاج|فرخه|فراخه)(?= |$)/g," فراخ")
+    .replace(/(?:^| )(?:ال)?(?:بيضا|بيضه|بيض|بيضاء|ابيض)(?= |$)/g," بيضاء")
+    .replace(/(?:^| )(?:ال)?بطه?(?= |$)/g," بط")
+    .replace(/(?:^| )(?:ال)?(?:مسكوفي|مسكوڤي|مسكوفيه|مسكوف|مسكافي|موسكوفي)(?= |$)/g," مسكوفي")
+    .replace(/(?:^| )ال(بلدي|ساسو|كيلو|نص|نصف|جوز)(?= |$)/g," $1")
+    .replace(/(?:^| )(?:ال)?(?:جرام|غرام|جم|جرامات|غرامات)(?= |$)/g," جرام")
+    .replace(/(?:^| )(?:نصف|نص)(?= |$)/g," نص")
+    .replace(/(?:^| )(?:خمسميه|خمسمائه|خمس ميه|خمسمئه)(?= |$)/g," 500")
+    .replace(/(?:^| )(?:كيلو الا نص|كيلو الا نصف)(?= |$)/g," نص كيلو")
+    .replace(/\s+/g," ").trim();
 }
-function parse(s) {
-  s=s.replace(/^(?:لو سمحت |ممكن )/,"");
-  const mode=/^(شيل|احذف|امسح|الغي|حذف) /.test(s)?"remove":/^(خلي|غير|عدل) /.test(s)?"set":/^(نقص|قلل) /.test(s)?"less":"add";
-  s=s.replace(/^(?:لو سمحت |ممكن )?(?:انا )?(?:عايز|عاوز|عاوزه|عايزه|هات|ضيف|اضف|زود|زودلي|شيل|احذف|امسح|الغي|حذف|خلي|غير|عدل|نقص|قلل|اطلب|محتاج) /,"")
-    .replace(/ (?:من السله|للسله|في السله|لو سمحت|بس)$/,"").replace(/ (?:من|لي) /g," ");
-  s=s.replace(/^(?:عايز|عاوز|محتاج) اطلب /,"").replace(/^اطلب /,"").replace(/^لي /,"");
-  for(const [id,re] of products){
-    const m=s.match(re);
-    if(!m)continue;
-    const rest=s.replace(re," ").trim().replace(/\s+/g," ");
-    const p=typeof id==="number"?getProduct(id):null;
-    const q=quantity(rest,p);
-    if(typeof id==="string"&&mode!=="add"){
-      const matches=cart.filter(i=>id==="duck"?[4,5].includes(i.id):[1,2,3].includes(i.id));
-      if(matches.length===1)return {id:matches[0].id,mode,q:mode==="remove"&&!q?0:q};
-    }
-    if(p&&!p.available)throw Error(p.name+" مش متاح دلوقتي.");
-    return {id,mode,q:mode==="remove"&&!q?0:q};
+const filler=new Set(("انا لو سمحت بعد اذنك فضلك من عندك حضرتك ممكن عاوز عايز عاوزه عايزه عاوزين عايزين عوز عائز محتاج محتاجه نفسي حابب عاوزك عايزك حابه اطلب طلب طلبت اديني تديني هات هاتلي هاتي هاتيلي تجيبلي تجيب جيب جيبلي ابعتلي اعملي اعمللي حط حطلي حطيت حطي حطيلي ضيف اضف تضيف ضيفلي ضيفي اضيف لي ليا لنا بس منه منها منهم منو منهالي فيه فيها كمان بقي بقه ياريت اه ايوه تمام طيب ماشي خلاص شكرا شكراا يا باشا استاذ معلم ريت اللي هو هي عباره عن يكون يكونوا وزن وزنه وزنها كميه الكميه مقدار عدد بالظبط بوزن بسعره عندي خد في علي عالسله السله للسله الطلب للطلب المشتريات ده دي دا دول كده كدا فقط بليز لوسمحت وعايز وعاوز").split(" "));
+function clean(s){
+  return spoken(s).replace(/^(?:السلام عليكم|صباح الخير|مساء الخير|ازيك|اهلا|اهلا بيك) */,"")
+    .split(" ").filter(w=>w&&!filler.has(w)).join(" ");
+}
+function quantity(s,p){
+  if(!s)return null;
+  const pair=p?.unit==="جوز";
+  if(pair?/كيلو|جرام|نص/.test(s):p&&/جوز|زوج|ازواج/.test(s))throw Error(pair?"الحمام بالجوز، محتاج كام جوز؟":"الصنف ده بالكيلو.");
+  const invalid=()=>{throw Error(pair?"قول عدد صحيح من أجواز الحمام.":"راجع الكمية. بنبيع بنص كيلو ومضاعفاته.")};
+  s=s.replace(/(?:جوزين|زوجين)/g,"2 جوز").replace(/(?:^| )واحده(?= |$)/g," واحد").trim();
+  const grams=s.match(/^(\d+) جرام$/);
+  const half=/(?:^| )ونص(?: كيلو)?$/.test(s);
+  if(half)s=s.replace(/ ?ونص(?: كيلو)?$/,"");
+  const unit=s.match(/(?:^| )(?:كيلو|جوز|زوج|ازواج)(?= |$)/g)||[];
+  if(unit.length>1)return invalid();
+  const raw=s.replace(/(?:^| )(?:كيلو|جوز|زوج|ازواج)(?= |$)/g," ").trim();
+  const base=grams?Number(grams[1])/1000:raw==="نص" ? .5:!raw&&unit.length?1:
+    Object.hasOwn(numbers,raw)?numbers[raw]:/^\d+(?:\.\d+)?$/.test(raw)?Number(raw):NaN;
+  const q=base+(half ? .5:0);
+  if(!Number.isSafeInteger(q/(p?.step||.5))||q<=0)return invalid();
+  return q;
+}
+function parse(s,context=null){
+  let words=clean(s).split(" "),mode="add";
+  const verbs={شيل:"remove",احذف:"remove",امسح:"remove",الغي:"remove",حذف:"remove",خليلي:"set",خلي:"set",خليها:"set",خليه:"set",غير:"set",عدل:"set",نقص:"less",قلل:"less",زود:"add",زودلي:"add",زودي:"add",زودها:"add",زيد:"add"};
+  words=words.filter(w=>{if(!Object.hasOwn(verbs,w))return true;mode=verbs[w];return false});
+  s=words.join(" ").replace(/(?:^| )فراخ (?=(?:ال)?(?:بانيه|صدور|اوراك|دبابيس|اجنحه|وراك|جوانح|شيش|شاورما|قوانص|كبده|كبد)(?: |$))/g," ").trim();
+  s=s.replace(/(?:^| )(فراخ|بط) ((?:\d+(?:\.\d+)?|نص|واحد|اتنين|تلاته|اربعه|كيلو|ونص|و نص)(?: (?:كيلو|ونص|و نص))*) (بلدي|ساسو|مسكوفي|بيضاء)(?= |$)/g," $1 $3 $2").trim();
+  let found,rest=s;
+  for(const [candidate,re] of products){
+    if(typeof candidate==="string"||!re.test(s))continue;
+    found=candidate;rest=s.replace(re," ").trim().replace(/\s+/g," ");break;
   }
-  throw Error("مش واضح الصنف. جرّب تقول كيلو بانيه أو نص كيلو أوراك.");
+  if(!found){
+    if(/(?:^| )بلدي(?= |$)/.test(s)&&context==="duck")found=4;
+    else if(/(?:^| )بلدي(?= |$)/.test(s)&&context==="chicken")found=2;
+    if(found)rest=s.replace(/(?:^| )بلدي(?= |$)/," ").trim();
+    else for(const [candidate,re] of products){
+      if(typeof candidate!=="string"||!re.test(s))continue;
+      found=candidate;rest=s.replace(re," ").trim().replace(/\s+/g," ");break;
+    }
+  }
+  if(found===1||found===2||found===3)rest=rest.replace(/(?:^| )(?:فراخ|كامله)(?= |$)/g," ").trim();
+  if(found===4||found===5)rest=rest.replace(/(?:^| )(?:بط|منظف)(?= |$)/g," ").trim();
+  if(typeof found==="string"&&mode!=="add"){
+    const matches=cart.filter(i=>found==="duck"?[4,5].includes(i.id):[1,2,3].includes(i.id));
+    if(matches.length===1)found=matches[0].id;
+  }
+  if(!found&&typeof context==="number")found=context;
+  if(!found&&mode!=="add"&&cart.length===1&&!rest)found=cart[0].id;
+  if(!found&&/(?:^| )بلدي(?= |$)/.test(rest)){found="baladi";rest=rest.replace(/(?:^| )بلدي(?= |$)/," ").trim()}
+  const p=typeof found==="number"?getProduct(found):null;
+  if(p&&!p.available)throw Error(p.name+" مش متاح دلوقتي.");
+  const q=quantity(rest,p);
+  if(!found&&!q&&mode!=="remove")throw Error("قول اسم الصنف اللي محتاجه.");
+  return {id:found||null,mode,q:mode==="remove"&&!q?0:q,unit:/جوز|زوج|ازواج/.test(rest)?"جوز":/كيلو|جرام/.test(rest)?"كيلو":null};
 }
 function parseList(s) {
-  return s.replace(/كيلو و ?نص(?:ف)?/g,"كيلو ونص").replace(/كبد[ه]? و ?(?:ال)?قوانص/g,"قوانص").replace(/ و ?نص(?:ف)?(?= |$)/g," ونص")
-    .split(/ (?:و(?!نص(?! كيلو)(?: |$)|احد|رك|راك) *|ثم |كمان )/).map(parse);
+  s=s.replace(/(?:^| )(?:والا|و بعدين|وبعدين|وكمان|و كمان|زائد|بالاضافه الي) /g," و ").trim();
+  const parts=spoken(s).replace(/(?:^| )و ?(?:كمان |عايز |عاوز )/g," و ")
+    .split(/ (?:و(?!نص(?! كيلو)(?: |$)|احد|رك|راك|زن) *|ثم |بعد كده )/);
+  return parts.map(part=>parse(part));
 }
-
 const host=document.createElement("div");
 host.id="voice-order";
 const root=host.attachShadow({mode:"open"});
@@ -140,7 +183,7 @@ function hush(){
   player.pause();
 }
 function playPrompt(message){
-  const key=message.startsWith("أهلًا")?"normal":
+  const key=message.startsWith("الكمية دي")?"which":message.startsWith("سعر ")?"price":message.startsWith("عدّلت")?"changed":message.startsWith("كمّل باقي")?"more":message.startsWith("هو ده")?"confirm":message.startsWith("اختار الصنف")||message.startsWith("تقصد فراخ")?"choose":message.startsWith("أهلًا")?"normal":
     message.includes("فاضية")?"empty":message.startsWith("تمام")?"add3":
     message.startsWith("الرقم")?"fix3":message.startsWith("راجع الطلب")?"review":
     message.startsWith("التوصيل ")||message.startsWith("استلام من المحل")?"total":
@@ -164,6 +207,7 @@ function playPrompt(message){
     clearTimeout(playbackTimer);
     playbackTimer=setTimeout(finish,Math.min(10000,1000*(player.duration||7)+900));
   };
+  player.playbackRate=1.03;
   player.src="data:audio/mpeg;base64,"+clip;
   try {player.play()?.catch(finish)} catch {finish()}
 }
@@ -180,7 +224,7 @@ function say(message){
   input.placeholder=stage==="order"?"مثلاً كيلو ونص بانيه":stage==="review"?"مثلاً عدّل العنوان":"اكتب ردك هنا";
   input.inputMode=stage==="phone"?"tel":"text";
   hush();
-  if(sound&&dialog.open&&!message.startsWith("كمّل باقي الرقم"))playPrompt(message);
+  if(sound&&dialog.open)playPrompt(message);
   else resumeAfter();
 }
 function stop(){
@@ -191,7 +235,7 @@ function stop(){
   if(!running)status("ابدأ المحادثة");
 }
 function dismiss(){
-  pause();phonePart="";dialog.close();input.value="";pending=[];stage="order";
+  pause();draftToCheck="";phonePart="";lastId=null;lastChange=null;dialog.close();input.value="";pending=[];stage="order";
   el("#heard").textContent=el("#details").textContent=el("#prompt").textContent="";
 }
 function showCart(){if(!inCart())openCart()}
@@ -209,10 +253,18 @@ function checkout(){
   say("راجع الطلب وبياناتك ورقم المحل. "+summary().split("\n").pop()+". قول أرسل لفتح واتساب، وبعدها اضغط إرسال هناك.");
 }
 
+let lastId=null, lastChange=null;
 function resolve(){
+  for(const a of pending){
+    if(a.id===null){
+      stage="product";
+      return say("الكمية دي من أنهي صنف؟");
+    }
+  }
   for(const a of pending){
     if(typeof a.id==="string"){
       stage="type";
+      if(a.id==="baladi")return say("تقصد فراخ بلدي ولا بط بلدي؟");
       return say(a.id==="duck"?"بط بلدي ولا مسكوفي؟":"فراخ بيضاء ولا بلدي ولا ساسو؟");
     }
     if(a.q===null){
@@ -227,22 +279,45 @@ function resolve(){
     const p=getProduct(id),old=next.get(id)||0;
     if(!p?.available)throw Error("الصنف ده مش متاح دلوقتي.");
     if((mode==="remove"||mode==="less")&&!old)throw Error(p.name+" مش موجود في السلة.");
+    const entry=pending.find(a=>a.id===id&&a.unit&&a.unit!==p.unit);
+    if(entry)throw Error(p.name+" بيتباع بالـ"+p.unit+". راجع الكمية.");
     const value=mode==="remove"&&!q?0:mode==="set"?q:(mode==="less"||mode==="remove")?old-q:old+q;
     if(value<0||!Number.isSafeInteger(value/p.step))throw Error("راجع الكمية المطلوبة للصنف ده.");
     if(value)next.set(id,value);else next.delete(id);
   }
   const changed=new Set(pending.map(a=>a.id));
+  const last=pending[pending.length-1];
+  lastChange=pending.length===1&&last.mode==="add"?{...last}:null;
+  lastId=next.has(last.id)?last.id:null;
+  const label=pending.map(a=>getProduct(a.id).name+" · "+(next.has(a.id)?next.get(a.id)+" "+getProduct(a.id).unit:"اتشال")).join("، ");
   cart=Array.from(next,([id,qty])=>({id,qty}));
   for(const id of changed)saveCart(id);
   if(inCart())renderCartItems();
   pending=[];stage="order";
-  say(cart.length?"تمام، السلة اتحدّثت. تحب تزود حاجة ولا نكمّل الطلب؟":"السلة فاضية دلوقتي. تحب تطلب إيه؟");
+  say(cart.length?(last.mode==="add"?"تمام، ":"عدّلت الطلب، ")+label+". نكمّل؟":"السلة فاضية دلوقتي. تحب تطلب إيه؟");
+}
+let draftToCheck="";
+function understands(text){
+  try{return parseList(norm(text)).every(x=>x.id!==null)}catch{return false}
+}
+function isCommand(text){
+  return /(?:سله|ارسل|ابعت|كمل|الحساب|الاجمالي|خلص|اقفل|توقف|رجوع|استلام|توصيل|شيل|عدل|زود|قلل|قصدي|بكام|لا|تمام)/.test(norm(text));
 }
 function submit(raw){
   raw=raw.trim();
   if(!raw){pause();return;}
   stop();hush();input.value="";
+  if(draftToCheck){
+    const maybe=draftToCheck;draftToCheck="";
+    if(/^(ايوه|اه|نعم|بالضبط|صح|تمام|اكد|تاكيد|مظبوط)$/.test(norm(raw)))raw=maybe;
+    else if(/^(لا|غلط|مش صح)$/.test(norm(raw)))return say("تحب تطلب إيه؟");
+  }
   let s=norm(raw);
+  if(stage==="order"||stage==="review"){
+    const split=raw.split(/[،,؛]+(?![٠-٩0-9])/).map(norm).filter(Boolean);
+    if(split.length>1&&split.every(part=>products.some(([,re])=>re.test(clean(part.replace(/^و/,""))))))
+      s=split.map(part=>part.replace(/^و(?!(?:رك|راك|احد))/,"")).join(" و ");
+  }
   if(stage!=="phone")phonePart="";
   el("#heard").textContent=stage==="order"?raw:"";
   try{
@@ -288,25 +363,52 @@ function submit(raw){
       field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}));
       return checkout();
     }
-    if(stage==="type"){
-      const a=pending.find(x=>typeof x.id==="string"),duck=a.id==="duck";
-      const reply=s.replace(/^(?:بط|فراخ) /,"").replace(/^ال/,"");
-      const kind=reply.match(/(?:^| )(بلدي|مسكوفي|مسكوڤي|بيضا|بيضه|بيضاء|ساسو)(?: |$)/)?.[1];
-      const id=duck?({بلدي:4,مسكوفي:5,مسكوڤي:5})[kind]:({بلدي:2,بيضا:1,بيضه:1,بيضاء:1,ساسو:3})[kind];
-      if(typeof id!=="number")return say(duck?"اختار بلدي أو مسكوفي.":"اختار بيضاء أو بلدي أو ساسو.");
-      const extra=reply.replace(kind,"").trim();
-      if(extra)a.q=quantity(extra,getProduct(id));
-      a.id=id;return resolve();
+    if(/^(?:اه|ايوه|نعم|عايز ازود|تمام عايز ازود)$/.test(s)&&stage==="order")return say("تحب تطلب إيه؟");
+    const correction=/^(?:لا |قصدي |اقصد |بدل |غيره |غيرها )/.test(s);
+    s=s.replace(/^(?:لا +)?(?:قصدي |اقصد |مش ده |غيره |غيرها |بدل )?/,"").replace(/^لا /,"");
+    if(stage==="type"||stage==="product"||stage==="weight"){
+      const a=pending.find(x=>stage==="product"?x.id===null:stage==="type"?typeof x.id==="string":x.q===null);
+      const reply=parse(s,a.id);
+      if(a.id==="baladi"&&reply.id==="duck")reply.id=4;
+      if(a.id==="baladi"&&reply.id==="chicken")reply.id=2;
+      if(stage==="type"&&reply.id===null){
+        a.q=reply.q;a.unit=reply.unit;return resolve();
+      }
+      if(reply.id!==null)a.id=reply.id;
+      if(reply.q!==null){a.q=reply.q;a.unit=reply.unit}
+      return resolve();
     }
-    if(stage==="weight"){
-      const a=pending.find(x=>x.q===null);
-      a.q=quantity(s,getProduct(a.id));return resolve();
+    if(/(?:^| )(?:بكام|سعر|سعره|سعرها|ثمن|عامل كام)(?: |$)/.test(s)){
+      const phrase=clean(s.replace(/(?:عامل كام|بكام|سعرها|سعره|سعر|ثمن|كام|النهارده|اليوم)/g," "));
+      const a=parse(phrase||"كيلو");
+      const id=a.id||lastId;
+      if(typeof id!=="number")return say("اختار الصنف اللي عايز تعرف سعره.");
+      const p=getProduct(id);
+      pending=[{id,q:null,mode:"add"}];stage="weight";
+      return say("سعر "+p.name+" "+fmt(p.price)+" للـ"+p.unit+". تحب كام؟");
     }
-    if(stage==="order"&&/^(?:اه|ايوه|نعم|عايز ازود)$/.test(s))return say("تحب تطلب إيه؟");
-    pending=parseList(s);
+    const current=cart.some(i=>i.id===lastId)?lastId:cart.length===1?cart[0].id:null;
+    if(correction&&current){
+      const group=[1,2,3].includes(current)?"chicken":[4,5].includes(current)?"duck":null;
+      const reply=parse(s,group);
+      if(reply.id===null||reply.id===current){
+        if(reply.q===null)throw Error("محتاج كام؟");
+        pending=[{...reply,id:current,mode:"set"}];
+      }else{
+        const oldQty=lastChange?.id===current?lastChange.q:cart.find(i=>i.id===current).qty;
+        pending=[{id:current,mode:"less",q:oldQty},{...reply,mode:"add",q:reply.q??oldQty,unit:reply.unit||getProduct(current).unit}];
+      }
+    }else if(current&&/^(?:زود|زودي|زوده|زودها|زودلي|خليه|خليها|شيله|شيلها|قلله|قللها|نقص|نقصه|نقصها|خلي|قلل)(?: |$)/.test(s)){
+      const cmd=s.replace(/^(زود|خلي|شيل|قلل|نقص)(?:ها|ه)(?= |$)/,"$1");
+      pending=parseList(cmd);
+      if(pending.length===1&&pending[0].id===null)pending[0].id=current;
+    }else if(current&&/(?:^| )(?:كمان|تاني|زياده)$/.test(s)&&!products.some(([,re])=>re.test(clean(s)))){
+      pending=[parse(s.replace(/ (?:تاني|زياده)$/,""),current)];
+    }else pending=parseList(s);
     resolve();
   }catch(e){
-    if(stage!=="weight"||!pending.some(a=>a.q===null)){pending=[];stage="order";}
+    if(!["weight","product","type"].includes(stage)||!pending.some(a=>a.q===null||typeof a.id!=="number")){pending=[];stage="order";}
+    input.value=raw;
     say(e instanceof TypeError?"حاول مرة تانية أو استخدم المنيو.":e.message);
   }
 }
@@ -323,7 +425,7 @@ function pause(reason=""){
   stop();hush();status("ابدأ المحادثة");
   if(reason)el("#heard").textContent=reason;
 }
-function resumeAfter(delay=160){
+function resumeAfter(delay=90){
   clearTimeout(restartTimer);
   if(!running||!dialog.open||document.hidden)return;
   status("لحظة… اضغط للإيقاف");
@@ -337,10 +439,22 @@ function beginTurn(){
   rec.lang="ar-EG";
   rec.continuous=false;
   rec.interimResults=true;
-  rec.maxAlternatives=1;
+  rec.maxAlternatives=3;
+  let draft='';
   const valid=()=>active===rec&&running&&dialog.open&&!document.hidden;
   function retry(code){
     if(!valid())return;
+    // Some engines finish with a partial transcript. Confirm it instead of dropping it.
+    if(draft&&["end","timeout","network","no-speech","aborted"].includes(code)){
+      stop();retries=0;input.value=draft;
+      if(stage==="review"||stage in fieldNames||draftToCheck){
+        pause("الكلام ظهر من غير تأكيد. راجعه واضغط تأكيد أو شغّل الميكروفون.");
+        return;
+      }
+      draftToCheck=draft;
+      say("هو ده اللي تقصده؟ «"+draft+"» قول أيوه، أو صحّح الطلب.");
+      return;
+    }
     stop();
     const errors={
       "not-allowed":"اسمح للمتصفح باستخدام الميكروفون، أو اكتب ردّك.",
@@ -360,14 +474,27 @@ function beginTurn(){
     watchdog(13500);
   };
   rec.onspeechstart=()=>{if(valid())watchdog(18000)};
+  rec.onspeechend=()=>{if(valid())watchdog(2000)};
   rec.onresult=e=>{
     if(!valid())return;
     const results=Array.from(e.results);
     const text=results.map(r=>r[0].transcript).join(" ").trim();
     if(!text)return;
     el("#heard").textContent=text;
-    if(!results.every(r=>r.isFinal)){watchdog(6500);return}
-    retries=0;
+    if(!results.every(r=>r.isFinal)){draft=text;watchdog(2600);return}
+    draft="";retries=0;
+
+    if(stage==="order"&&results.length===1&&!draftToCheck){
+      const alternatives=Array.from(results[0]).slice(1);
+      // Never silently replace the first candidate with a different item or amount.
+      if(alternatives.length&&!understands(text)&&!isCommand(text)){
+        const option=alternatives.find(x=>understands(x.transcript));
+        if(option){
+          stop();draftToCheck=option.transcript.trim();input.value=draftToCheck;
+          return say("هو ده اللي تقصده؟ «"+draftToCheck+"» قول أيوه أو صحّح الطلب.");
+        }
+      }
+    }
     submit(text);
   };
   rec.onerror=e=>retry(e.error);
@@ -395,7 +522,7 @@ el("#sound").onclick=()=>{
 };
 el("#manual").onclick=()=>{dismiss();showCart()};
 el("#next").onclick=()=>{
-  stop();hush();input.value="";el("#heard").textContent="";
+  stop();hush();draftToCheck="";input.value="";el("#heard").textContent="";
   if(stage==="review")submit("أرسل");
   else if(stage==="order")checkout();
   else submit("ارجع");
