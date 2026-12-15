@@ -463,6 +463,7 @@ function answer(s){
  if(/^(?:مواعيد العمل|فاتحين امتي|بتفتحوا امتي|بتقفلوا امتي|المواعيد|شغالين امتي|مواعيدكم ايه)$/.test(key))return reply(CONFIG.workingHours);
  if(/^(?:فين المحل|عنوان المحل|عنوانكم ايه|مكانكم فين|انتم فين|انتوا فين)$/.test(key))return reply(CONFIG.address);
  if(/^(?:عندكم ايه|عندك ايه|ايه المتاح|المتاح ايه|وريني المنيو|الاسعار|ايه الاسعار|المنيو بكام|ايه العروض|العروض|في عروض|ارخص حاجه ايه|ايه ارخص حاجه|رشحلي حاجه|ايه انواع الفراخ|انواع البط)$/.test(key)){
+  if(/عروض/.test(key)&&CONFIG.offers.length)return reply(CONFIG.offers.map(o=>o.title+" · "+fmt(o.price)+" — "+o.desc).join("\n"));
   const subset=/عروض/.test(key)?list.filter(p=>p.oldPrice>p.price):/ارخص|رشحلي/.test(key)?list.filter(p=>p.unit==="كيلو").sort((a,b)=>a.price-b.price).slice(0,3):/الفراخ/.test(key)?list.filter(p=>p.id<=3):/البط/.test(key)?list.filter(p=>[4,5].includes(p.id)):list;
   return reply(subset.map(p=>p.name+" · "+fmt(p.price)+" للـ"+p.unit).join("\n")||"مفيش عروض متاحة حاليًا.");
  }
@@ -561,7 +562,7 @@ function phoneticProposal(raw){
   return fixed;
  }catch{return ""}
 }
-function submit(raw){
+async function submit(raw){
   cancelInquiry();
   raw=raw.trim();
   if(!raw){pause();return;}
@@ -628,6 +629,11 @@ function submit(raw){
     if(intent==="فتح واتساب"){
       if(stage!=="review")return proceed();
       if(!cart.length||!info("name")||!phone(info("phone"))||(delivery()&&!info("address")))return checkout();
+      const reviewed=review();
+      pause();
+      if(!await refreshCatalog()||reviewed!==review()||!dialog.open||stage!=="review"){
+        if(dialog.open)pause("راجع السلة واتصالك بالإنترنت قبل الإرسال.");return;
+      }
       const msg="طلب جديد من "+CONFIG.shopName+"\n"+review()+"\nطريقة الاستلام: "+byId("deliveryMethod").value;
       dismiss();
       window.location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
@@ -1117,5 +1123,11 @@ window.addEventListener("resize",position);
 window.visualViewport?.addEventListener("resize",position);
 modal.querySelector(".cart-panel").addEventListener("animationend",position);
 new ResizeObserver(position).observe(modal.querySelector(".cart-head"));
+const aliases=products.slice();
+window.addEventListener("shopchange",e=>{
+ const custom=CONFIG.products.filter(p=>p.id>15).map(p=>[p.id,clean(norm(p.name))]).filter(x=>x[1]).sort((a,b)=>b[1].length-a[1].length).map(([id,n])=>[id,new RegExp("(?:^| )(?:ال)?"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= |$)")]);
+ products.splice(0,products.length,...custom,...aliases);
+ if(dialog.open&&e.detail.changed){pause();checkout();el("#heard").textContent="الأسعار أو الاختيارات اتغيّرت. راجع السلة."}
+});
 document.body.append(host);position();
 })();

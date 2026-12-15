@@ -105,7 +105,9 @@ let showAllProducts = false;
 let currentFilter = '';
 let menuOffset = 0;
 
+let filtersBound=false;
 function renderFilters() {
+ currentFilter="";
   const box = $("#filters");
   const grid = $("#productsGrid");
   const header = $("header");
@@ -129,6 +131,8 @@ function renderFilters() {
     grid.append(group);
     return group;
   });
+  if(filtersBound){if(showAllProducts){grid.classList.remove("by-category");highlightCategory("all")}else highlightCategory(productGroups[0]?.dataset.category||"all");return}
+  filtersBound=true;
   box.addEventListener("click", e => {
     const button = e.target.closest(".filter-btn");
     if (button) setFilter(button.dataset.filter);
@@ -468,7 +472,8 @@ function renderSummary(subtotal) {
 }
 
 /* ---------- رسالة الواتساب ---------- */
-function checkoutWhatsApp() {
+async function checkoutWhatsApp() {
+  if(!await refreshCatalog()){showToast("راجع الأسعار والاتصال واضغط تاني.");return}
   const name = $("#custName").value.trim();
   const phone = $("#custPhone").value.trim();
   const prep = $("#prepSelect").value;
@@ -511,34 +516,39 @@ ${notes ? `📝 ملاحظات: ${notes}` : ""}
 
 ⏰ موعد الطلب: ${new Date().toLocaleString("ar-EG")}`;
 
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
+  location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
 }
 
 /* ---------- العروض ---------- */
+let offerTimer;
 function renderOffers() {
+ clearTimeout(offerTimer);
+ $("#countdown").hidden=true;
+ $("#countdown").style.display="none";
+ $("#offers .section-sub").textContent=CONFIG.offers.length?"اختار العرض المناسب ليك":"مفيش عروض حالياً. شوف منتجاتنا الطازة.";
   const grid = $("#offersGrid");
   grid.innerHTML = CONFIG.offers.map(o => `
     <div class="offer-card">
       <img src="${o.img}" alt="${o.title}" loading="lazy">
       <div class="offer-body">
         <span class="offer-badge">🔥 ${o.badge}</span>
+        ${o.end?'<small>حتى '+o.end.replace("T"," ")+' بتوقيت القاهرة</small>':""}
         <h3>${o.title}</h3>
         <p>${o.desc}</p>
         <div class="offer-price-row">
-          <div><span class="offer-price">${fmt(o.price)}</span><span class="offer-old">${fmt(o.oldPrice)}</span></div>
-          <button class="btn btn-wa offer-wa" data-title="${o.title}" data-price="${o.price}">اطلب العرض 💬</button>
+          <div><span class="offer-price">${fmt(o.price)}</span><span class="offer-old">${o.oldPrice?fmt(o.oldPrice):""}</span></div>
+          <button class="btn btn-wa offer-wa" data-offer="${o.id}" data-title="${o.title}" data-price="${o.price}">اطلب العرض 💬</button>
         </div>
       </div>
     </div>`).join("");
 
-  grid.addEventListener("click", e => {
+  grid.onclick=async e=>{
     const b = e.target.closest(".offer-wa");
     if (!b) return;
+    if(!await refreshCatalog()||!CONFIG.offers.some(o=>o.id===Number(b.dataset.offer)&&o.price===Number(b.dataset.price)&&o.title===b.dataset.title)){showToast("راجع العرض الحالي واتصالك بالإنترنت.");return}
     const msg = `أهلاً ${CONFIG.shopName} 👋\nحابب أطلب: 🔥 ${b.dataset.title} — ${fmt(b.dataset.price)}`;
-    window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank");
-  });
-
-  startCountdown();
+    location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
+  };
 }
 
 function startCountdown() {
@@ -699,16 +709,52 @@ function setupModals() {
 
 /* ---------- تشغيل ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  const previousCart=cart;cart=cart.filter(i=>getProduct(i.id));
+  if(previousCart.length!==cart.length)window.savedMenuCart=previousCart;
   buildHeader();
   renderHero();
   renderCategories();
   renderProducts();
   renderFilters();
+  CONFIG.offers=[];
   renderOffers();
   renderFeatures();
   renderGallery();
   renderContact();
   setupNav();
   setupModals();
+  monitorCatalog();
   updateCartBadge();
 });
+
+let menuStamp="",refreshing=null,refreshTimer;
+function refreshCatalog(){
+ if(refreshing)return refreshing;
+ const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),6500);
+ refreshing=fetch("/api/catalog",{cache:"no-store",signal:ac.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
+  if(!d.stamp||!Array.isArray(d.products))throw Error();
+  if(menuStamp===d.stamp)return true;
+  const was=JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name])),oldFee=CONFIG.deliveryFee,oldLimit=CONFIG.minOrderForFreeDelivery;
+  Object.assign(CONFIG,d);
+  const prep=$("#prepSelect"),method=prep.value;
+  prep.replaceChildren(...d.prep.map(t=>new Option(t,t)));if(d.prep.includes(method))prep.value=method;
+  if(window.savedMenuCart)for(const i of window.savedMenuCart)if(i.id>15&&!cart.some(x=>x.id===i.id))cart.push(i);
+  delete window.savedMenuCart;cart=cart.filter(i=>getProduct(i.id)?.available);
+  try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}
+  renderProducts();renderFilters();renderOffers();updateCartBadge();
+  $("#contactHours").textContent=d.workingHours;$("#contactAreas").textContent=d.deliveryAreas;
+  $("#topBarText").textContent="🚚 توصيل لحد باب البيت — "+CONFIG.deliveryAreas;
+  if($("#cartModal").classList.contains("open"))renderCartItems();
+  menuStamp=d.stamp;
+  const changed=was!==JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name]))||oldFee!==d.deliveryFee||oldLimit!==d.minOrderForFreeDelivery||method!==prep.value;
+  if(changed&&(cart.length||was!=="[]"))showToast("اتحدّثت بيانات الطلب، راجع السلة.");
+  window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
+  return !changed;
+ }).catch(()=>false).finally(()=>{clearTimeout(timeout);refreshing=null});
+ return refreshing;
+}
+function monitorCatalog(){
+ refreshCatalog();
+ refreshTimer=setInterval(()=>{if(!document.hidden)refreshCatalog()},45000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCatalog()});
+}

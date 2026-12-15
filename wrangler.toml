@@ -5,6 +5,14 @@ workers_dev = true
 [assets]
 directory = "."
 binding = "ASSETS"
-run_worker_first = ["/api/voice/*"]
+run_worker_first = ["/api/voice/*", "/admin", "/admin/*", "/api/catalog"]
 [ai]
 binding = "AI"
+
+[[durable_objects.bindings]]
+name = "SHOP"
+class_name = "ShopCatalog"
+
+[[migrations]]
+tag = "catalog-v1"
+new_sqlite_classes = ["ShopCatalog"]
