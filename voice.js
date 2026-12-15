@@ -130,38 +130,38 @@ root.innerHTML=`
 *{box-sizing:border-box} [hidden]{display:none!important}
 button,input,dialog{font:inherit}button{cursor:pointer;border:0;display:flex;align-items:center;justify-content:center;gap:7px;font-weight:800;border-radius:13px;padding:8px 13px;min-height:42px;background:#f3ecdc;color:var(--green-dark);touch-action:manipulation}
 button:focus-visible,input:focus-visible{outline:3px solid #dbac34;outline-offset:1px}
-#launch{position:fixed;z-index:891;left:20px;bottom:22px;background:var(--green-dark);color:white;border:2px solid white;box-shadow:0 4px 18px #153f2438;border-radius:28px;min-height:50px;padding:8px 17px;font-size:15px}
+#launch{position:fixed;z-index:891;left:20px;bottom:22px;background:var(--green-dark);color:white;border:2px solid white;box-shadow:0 4px 18px #153f2438;border-radius:28px;min-height:50px;padding:8px 17px;font-size:16px}
 :host(.cart) #launch{z-index:1110;left:var(--cart-mic-left,70px);top:var(--cart-mic-top,34px);bottom:auto;width:41px;min-height:41px;padding:0}
 :host(.cart) #launch span{display:none}
 @media(max-width:768px),(max-height:500px) and (pointer:coarse){
 #launch{width:46px;min-height:46px;padding:0;left:12px;bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 #launch span{display:none}
 }
-dialog{position:fixed;inset:0;margin:auto;width:min(400px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:none;background:#fffdf7;color:var(--green-dark);border-radius:22px;box-shadow:0 15px 65px #0003;direction:rtl;font-size:15px;line-height:1.6}
+dialog{position:fixed;inset:0;margin:auto;width:min(400px,94vw);max-width:94vw;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:0;border:none;background:#fffdf7;color:var(--green-dark);border-radius:22px;box-shadow:0 15px 65px #0003;direction:rtl;font-size:16px;line-height:1.6}
 dialog::backdrop{background:#0c2019a6}
 header,.row,form,footer{display:flex;align-items:center;gap:8px}
 header{position:sticky;top:0;z-index:2;padding:10px 14px;background:var(--green-dark);color:white}
-header b{flex:1;font-size:18px}header button{min-width:38px;min-height:38px;color:white;background:#ffffff1c;padding:4px 8px}
+header b{flex:1;font-size:19px}header button{min-width:38px;min-height:38px;color:white;background:#ffffff1c;padding:4px 8px}
 main{padding:14px 16px 6px}
-#prompt{font-weight:800;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
+#prompt{font-weight:800;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}
 #choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #choices:empty{display:none}
-#choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:14px;background:#eff6ec;border-radius:20px}
-#heard{font-size:13px;color:#625c53;overflow-wrap:anywhere}
-#engine small{font-size:12px;line-height:1.5} #switchEngine{font-size:13px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
+#choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:15px;background:#eff6ec;border-radius:20px}
+#heard{font-size:14px;color:#625c53;overflow-wrap:anywhere}
+#engine small{font-size:13px;line-height:1.5} #switchEngine{font-size:14px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
 #skipReply{width:100%;color:var(--green-dark);background:#f4eedc;min-height:44px;margin-top:8px}
 #skipReply[hidden]{display:none}
-#listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:16px}
+#listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:17px}
 #listen.on{background:var(--green-dark)}
 #listen.on svg{animation:beat .8s ease-in-out alternate infinite}
 @keyframes beat{to{transform:scale(.75);opacity:.6}}
 @media(prefers-reduced-motion:reduce){#listen.on svg{animation:none}}
-small{display:block;font-size:12px;color:#625c53;line-height:1.6}
-#details{background:#f8f2e5;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
-form{margin-top:10px}input{width:100%;min-width:0;font-size:16px;padding:7px 10px;border:1px solid #d7d2c6;border-radius:12px;color:#172e20}
-footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;padding:8px;white-space:nowrap}
-#next{background:var(--green-dark);color:white}#sound{font-size:12px}
-</style>
+small{display:block;font-size:13px;color:#625c53;line-height:1.6}
+#details{background:#f8f2e5;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px;white-space:pre-line;overflow-wrap:anywhere}
+form{margin-top:10px}input{width:100%;min-width:0;font-size:17px;padding:7px 10px;border:1px solid #d7d2c6;border-radius:12px;color:#172e20}
+footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:15px;padding:8px;white-space:nowrap}
+#next{background:var(--green-dark);color:white}#sound{font-size:13px}
+#guide{margin-top:12px;font-size:15px;line-height:1.75;color:var(--green-dark)}#guide summary{font-weight:800;cursor:pointer}#guide p{margin:8px 0;padding:8px;background:#f8f2e5;border-radius:10px}#guide[open]{max-height:39dvh;overflow:auto}#guide summary{position:sticky;top:0;background:white;padding:5px}footer button{white-space:normal}header{flex-wrap:wrap}#prompt{max-height:29dvh;overflow:auto} </style>
 <button id="launch" title="اطلب بصوتك" aria-label="اطلب بصوتك" aria-haspopup="dialog">${mic}<span>اطلب بصوتك</span></button>
 <dialog aria-labelledby="title" dir="rtl">
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
@@ -172,7 +172,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;
 <button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
 <div id="choices"></div><form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
-<div id="details" hidden></div>
+<div id="details" hidden></div><details id="guide"><summary>دليل الكلام والأوامر</summary><p><b>اطلب بطريقتك</b><br>عايز كيلو ونص بانيه و٢ كيلو بط بلدي · بانيه نص كيلو · هاتلي جوز حمام · حطلي نص كيلو منه · كيلو بانيه وكمّل الطلب</p><p><b>الأصناف</b><br>فراخ بيضاء أو بلدي أو ساسو، بط بلدي أو مسكوفي، أرانب، حمام، صدور، بانيه، أوراك، دبابيس، أجنحة أو جوانح، شيش طاووق، كبد وقوانص، شاورما.</p><p><b>الكمية</b><br>نص أو نصف كيلو · ٥٠٠ جرام · كيلو · كيلو ونص · كيلوين · اتنين كيلو · أرقام عربية أو إنجليزية. الحمام بالجوز.</p><p><b>اسأل قبل ما تختار</b><br>إيه المتاح · الأسعار · إيه العروض · أرخص حاجة إيه · رشحلي حاجة · عندكم بانيه · بكام البانيه · نص كيلو بكام · إيه أنواع الفراخ · أنواع البط · بتوصلوا فين · التوصيل بكام · فاضل كام على التوصيل المجاني · مواعيد العمل · عنوان المحل</p><p><b>غيّر الكمية أو الصنف</b><br>زوّد · زودلي · زوّده نص كيلو · نقص · قلل · خلي · خليه كيلو · غير · عدّل · قصدي بلدي · شيل · احذف · امسح · الغي · شيله</p><p><b>الرد حسب السؤال</b><br>أيوه · آه · نعم · تمام · ماشي · لا · لا شكرا · خلاص كده. بعد الإضافة، «أيوه» لإضافة صنف و«لا» لإكمال الشراء. عند عرض السلة، «أيوه» لإكمال الشراء. فتح واتساب يحتاج أمر إرسال صريح بعد المراجعة.</p></details>
 </main>
 <footer><button id="next">كمّل الطلب</button><button id="manual">عرض السلة</button></footer>
 </dialog>`;
@@ -195,7 +195,23 @@ function review(){
     (byId("custNotes").value.trim()?"\nملاحظات: "+byId("custNotes").value.trim():"");
 }
 const player=new Audio();
+let talking=null;
+function speakInfo(message){
+ const synth=window.speechSynthesis;
+ const voice=synth?.getVoices().filter(v=>v.localService&&/^ar/i.test(v.lang)).sort((a,b)=>Number(/EG/i.test(b.lang))-Number(/EG/i.test(a.lang)))[0];
+ if(!voice||!window.SpeechSynthesisUtterance)return resumeAfter();
+ const lines=message.split("\n");
+ const u=talking=new SpeechSynthesisUtterance(lines.length>4?lines.slice(0,3).join(". ")+". وباقي الأسعار قدامك.":message);
+ u.lang=voice.lang;u.voice=voice;
+ const token=++generation;
+ const finish=()=>{if(token===generation){hush();resumeAfter()}};
+ u.onend=u.onerror=finish;
+ if(running){el("#skipReply").hidden=false;status("المساعد بيرد… اضغط للإيقاف")}
+ playbackTimer=setTimeout(finish,18000);
+ try{synth.speak(u)}catch{finish()}
+}
 function hush(){
+  if(talking){talking=null;generation++;window.speechSynthesis.cancel()}
   el("#skipReply").hidden=true;
   generation++;clearTimeout(playbackTimer);
   player.onplaying=player.onended=player.onerror=player.onpause=null;
@@ -243,6 +259,7 @@ function options(list=[]){
   }
 }
 function shortcuts(){
+  if(looking)return options(["أضيف صنف","كمّل الطلب","توصيل","استلام من المحل"]);
   if(draftToCheck)return options(["أيوه","لا"]);
   if(stage==="type"){
     const group=pending.find(x=>typeof x.id==="string")?.id;
@@ -254,15 +271,19 @@ function shortcuts(){
   }
   if(stage==="product")return options(["بانيه","فراخ","بط","أوراك","صدور","أرانب","حمام"]);
   if(stage==="review")return options(["عدّل الاسم","عدّل الرقم","عدّل العنوان"]);
+  if(stage==="order"&&cart.length)return options(["عرض السلة","أضيف صنف","الحساب كام"]);
+  if(stage==="order")return options(["إيه المتاح","العروض","التوصيل بكام"]);
+  if(stage in fieldNames)return options(["عرض السلة",delivery()?"استلام من المحل":"توصيل"]);
   return options();
 }
-function say(message){
+function say(message,kind){
   shortcuts();
   el("#prompt").textContent=message;
+  el("#prompt").scrollTop=0;
   dialog.scrollTop=0;
   el("#heard").textContent=stage==="order"||stage==="weight"||stage==="type"?el("#heard").textContent:"";
-  const full=stage==="review";
-  el("#next").textContent=full?"فتح واتساب":stage==="order"?"كمّل الطلب":"ارجع للمنتجات";
+  const full=stage==="review"&&!looking;
+  el("#next").textContent=looking?"كمّل الطلب":full?"فتح واتساب":stage==="order"?"كمّل الطلب":"ارجع للمنتجات";
   el("#next").hidden=!cart.length&&stage==="order";
   el("#manual").textContent=inCart()?"رجوع للسلة":"عرض السلة";
   el("#details").hidden=!cart.length;
@@ -270,7 +291,8 @@ function say(message){
   input.placeholder=stage==="order"?"مثلاً كيلو ونص بانيه":stage==="review"?"مثلاً عدّل العنوان":"اكتب ردك هنا";
   input.inputMode=stage==="phone"?"tel":"text";
   hush();
-  if(sound&&dialog.open)playPrompt(message);
+  if(sound&&dialog.open&&kind==="info")speakInfo(message);
+  else if(sound&&dialog.open)playPrompt(message);
   else resumeAfter();
 }
 function stop(){
@@ -281,12 +303,14 @@ function stop(){
   if(!running)status(cloud?"ابدأ مع Whisper":"ابدأ المحادثة");
 }
 function dismiss(){
+  priceOnly=false;looking=afterItems=false;focusId=null;guide.open=false;
   options();
   pause();draftToCheck="";phonePart="";lastId=null;lastChange=null;dialog.close();input.value="";pending=[];stage="order";
   el("#heard").textContent=el("#details").textContent=el("#prompt").textContent="";
 }
 function showCart(){if(!inCart())openCart()}
 function checkout(){
+  priceOnly=false;looking=afterItems=false;focusId=null;
   pending=[];stage="order";
   if(!cart.length)return say("السلة فاضية. تحب تطلب إيه؟");
   showCart();
@@ -341,7 +365,9 @@ function resolve(){
   for(const id of changed)saveCart(id);
   if(inCart())renderCartItems();
   pending=[];stage="order";
-  say(cart.length?(last.mode==="add"?"تمام، ":"عدّلت الطلب، ")+label+". نكمّل؟":"السلة فاضية دلوقتي. تحب تطلب إيه؟");
+  priceOnly=false;focusId=lastId;
+  if(afterItems){afterItems=false;return checkout()}
+  say(cart.length?(last.mode==="add"?"تمام، ":"عدّلت الطلب، ")+label+". تحب تضيف حاجة تانية؟ لو خلصت قول كمّل الطلب.":"السلة فاضية دلوقتي. تحب تطلب إيه؟");
 }
 let draftToCheck="";
 function understands(text){
@@ -363,7 +389,85 @@ function menuSuggestion(text){
   return "";
 }
 function isCommand(text){
+  if(command(norm(text)))return true;
   return /(?:سله|ارسل|ابعت|كمل|الحساب|الاجمالي|خلص|اقفل|توقف|رجوع|استلام|توصيل|شيل|عدل|زود|قلل|قصدي|بكام|^لا |تمام)/.test(norm(text));
+}
+const phrases={
+ "عرض السلة":"عرض السلة|اعرض السلة|اعرضلي السلة|وريني السلة|وريني السلة بتاعتي|وريني سلة المشتريات|افتح السلة|افتح السلة بتاعتي|افتح سلة المشتريات|خش على السلة|السلة|سلة المشتريات|راجع الطلب|مراجعة الطلب|وريني طلبي|وريني الأوردر|أنا طلبت إيه|طلبت إيه|إيه اللي في السلة|فيها إيه|وريني المشتريات|عرض المشتريات|اعرض الطلب|شوف السلة|أشوف السلة|راجع السلة|وريني الطلب",
+ "إجمالي الحساب":"الحساب كام|بكام|كام الحساب|الإجمالي|الإجمالي كام|كله بكام|بكام كده|المجموع كام|بكام كله|حسابي كام|عليا كام|هدفع كام|الطلب بكام|الأوردر بكام|كام كله|بكام الكل|إجمالي الطلب|إجمالي الحساب|التوصيل بكام|مصاريف التوصيل كام",
+ "إتمام الشراء":"كمّل|أكمل|أكمل الطلب|استكمل الطلب|كمل الطلب|كمّل طلبي|كمل أوردر|كمل الأوردر|كمّل الشراء|إكمال الطلب|إتمام الطلب|إتمام الشراء|إنهاء الطلب|إنهاء الشراء|شراء|اشتري|اشتري دلوقتي|اشتري الآن|أشتري الطلب|اشتريهم|أخلص الطلب|خلص الطلب|خلص الأوردر|خلصنا|خلص كده|كده خلاص|خلاص|خلاص كده|كده تمام|تمام كده|لا شكرا كمل|لا كمل الطلب|ادفع|الدفع|تأكيد الطلب|أكد الطلب|ثبت الطلب|اعمل الأوردر|روح للدفع|كمّل البيانات|كمل بياناتي|يلا بينا|يلا كمل|نكمّل|نفذ الطلب|اعتمد الطلب",
+ "إضافة أصناف":"زود صنف|أضيف صنف|ضيف صنف|أضيف حاجة|أزود|أزود حاجة تانية|حاجة تانية|تعديل الطلب|عدل الطلب|تعديل السلة|عدل السلة|ارجع|رجوع|رجعني للمنيو|المنيو|رجوع للمنيو|أكمّل تسوق|كمل تسوق|ارجع للمنتجات|أطلب حاجة تانية|أضيف منتج|كمّل تسوقك",
+ "التوصيل":"توصيل|ديليفري|دليفري|توصيل للبيت|وصل للبيت|وصلني للبيت|خليها توصيل",
+ "الاستلام":"استلام|استلام من المحل|هستلم من المحل|استلم بنفسي|هاخده من المحل|من المحل|هعدي أخده",
+ "فتح واتساب":"أرسل|إرسال|أرسل على الواتساب|ابعت على الواتساب|ابعت|ابعت الطلب|أرسل الطلب|افتح واتساب|افتح الواتساب|تأكيد الإرسال|ابعت الأوردر|ابعت الطلب على واتساب|أرسله|ابعته|ابعته على الواتساب|أرسل الطلب على واتساب",
+ "تعديل البيانات":"عدّل الاسم|عدّل الرقم|عدّل العنوان|غير رقم الموبايل|غير اسمي|صحح العنوان",
+ "إنهاء المحادثة":"اقفل|خروج|إلغاء|الغي الأمر|وقف|توقف|إلغاء الأمر|اقفل المساعد",
+ "المساعدة":"مساعدة|ساعدني|أقول إيه|الأوامر|بتفهم إيه|أطلب إزاي|إزاي أطلب"
+};
+const commandMap=new Map();
+const guide=el("#guide");
+guide.ontoggle=()=>{if(guide.open)pause()};
+for(const [intent,list] of Object.entries(phrases)){
+ const words=list.split("|");
+ for(const word of words)commandMap.set(norm(word),intent);
+ const line=document.createElement("p"),title=document.createElement("b");
+ title.textContent=intent;line.append(title,document.createElement("br"),words.join(" · "));guide.append(line);
+}
+function command(s){
+ const key=s.replace(/^(?:(?:طيب|طب|لو سمحت|ممكن|من فضلك|انا|عايز|عاوز|عايزه|عاوزه|ياريت|بعد اذنك|اللي هو|بس) )+/,"").replace(/ (?:لو سمحت|من فضلك|بقي|دلوقتي يا ريت|بعد اذنك)$/,"").replace(/واتس اب/g,"واتساب").replace(/الاوردار/g,"الاوردر").replace(/كدا/g,"كده");
+ return commandMap.get(s)||commandMap.get(key);
+}
+let looking=false,afterItems=false;
+function basket(){
+ if(!cart.length){looking=false;return say("السلة فاضية. تحب تطلب إيه؟")}
+ looking=true;
+ const tail=stage in fieldNames?"نكمل بياناتك؟":pending.length?"نكمل الصنف اللي لسه بتختاره؟":"تحب تضيف حاجة ولا نكمّل الشراء؟";
+ say(summary().split("\n").pop()+"\n"+tail);
+}
+function proceed(){
+ if(priceOnly){priceOnly=false;pending=[];stage="order"}
+ looking=false;
+ if(pending.length){afterItems=true;return resolve()}
+ return checkout();
+}
+function more(){
+ priceOnly=false;looking=false;afterItems=false;pending=[];stage="order";phonePart="";
+ return say("تحب تطلب إيه؟ قول الصنف والكمية، أو قول «شيل» واسم الصنف.");
+}
+let focusId=null,priceOnly=false;
+function answer(s){
+ const list=CONFIG.products.filter(p=>p.available);
+ const key=s.replace(/^(?:(?:طيب|طب|ممكن|لو سمحت|هو|هي|عايز اعرف|عاوز اعرف|قولي|قول لي|بعد اذنك) )+/,"").replace(/ (?:لو سمحت|عندكم|عندك|النهارده|دلوقتي)$/,"");
+ const reply=text=>{say(text,"info");return true};
+ if(/^(?:السلام عليكم|اهلا|هاي|صباح الخير|مساء الخير|ازيك)$/.test(key))return reply("أهلًا بيك! اسألني عن الأسعار أو قولّي تحب تطلب إيه.");
+ if(/^(?:بتوصلوا فين|بتوصلو فين|مناطق التوصيل|التوصيل لفين|في توصيل|بتوصلوا للقاهره الجديده)$/.test(key))return reply("بنوصل لكل أحياء القاهرة الجديدة. التوصيل "+fmt(CONFIG.deliveryFee)+" ومجاني من "+fmt(CONFIG.minOrderForFreeDelivery)+".");
+ if(/^(?:التوصيل بكام|مصاريف التوصيل كام|التوصيل كام|التوصيل مجاني|امتي التوصيل مجاني|فاضل كام علي التوصيل المجاني|الشحن بكام)$/.test(key)){
+  const rest=CONFIG.minOrderForFreeDelivery-cartSubtotal();
+  return reply(rest<=0?"طلبك وصل لحد التوصيل المجاني.":"التوصيل "+fmt(CONFIG.deliveryFee)+"، ومجاني من "+fmt(CONFIG.minOrderForFreeDelivery)+(cart.length?"، فاضلك "+fmt(rest):"")+".");
+ }
+ if(/^(?:مواعيد العمل|فاتحين امتي|بتفتحوا امتي|بتقفلوا امتي|المواعيد|شغالين امتي|مواعيدكم ايه)$/.test(key))return reply(CONFIG.workingHours);
+ if(/^(?:فين المحل|عنوان المحل|عنوانكم ايه|مكانكم فين|انتم فين|انتوا فين)$/.test(key))return reply(CONFIG.address);
+ if(/^(?:عندكم ايه|عندك ايه|ايه المتاح|المتاح ايه|وريني المنيو|الاسعار|ايه الاسعار|المنيو بكام|ايه العروض|العروض|في عروض|ارخص حاجه ايه|ايه ارخص حاجه|رشحلي حاجه|ايه انواع الفراخ|انواع البط)$/.test(key)){
+  const subset=/عروض/.test(key)?list.filter(p=>p.oldPrice>p.price):/ارخص|رشحلي/.test(key)?list.filter(p=>p.unit==="كيلو").sort((a,b)=>a.price-b.price).slice(0,3):/الفراخ/.test(key)?list.filter(p=>p.id<=3):/البط/.test(key)?list.filter(p=>[4,5].includes(p.id)):list;
+  return reply(subset.map(p=>p.name+" · "+fmt(p.price)+" للـ"+p.unit).join("\n")||"مفيش عروض متاحة حاليًا.");
+ }
+ if(/^(?:بكام|سعره كام|بكام ده|بكام دي|سعرها كام|هو بكام|الكيلو بكام|كام الكيلو|بكام الكيلو|طب بكام|بكام النص|النص بكام|نص كيلو بكام|تفاصيله ايه|ايه تفاصيله)$/.test(key)&&focusId){
+  const p=getProduct(focusId);
+  return reply(key.includes("تفاصيل")?p.desc:p.name+" · "+(/نص/.test(key)&&p.step===.5?"نص كيلو بـ"+fmt(p.price/2):fmt(p.price)+" للـ"+p.unit));
+ }
+ const query=/^(?:في |عندك |عندكم |متوفر |متاح |فيه |سعر |بكام |كام سعر |ايه سعر |ايه تفاصيل )| (?:بكام|سعره كام|سعرها كام|عامل كام|عامله كام|متاح|متوفر|موجود|موجوده|بكام الكيلو)$/.test(key);
+ if(!query)return false;
+ if(/^(?:في|فيه|عندك|عندكم|متوفر|متاح) /.test(key)&&!products.some(([,re])=>re.test(clean(key))))return reply("مش لاقي الصنف ده في المنيو. قول «إيه المتاح» عشان تشوف الأصناف.");
+ const phrase=clean(key.replace(/(?:^| )(?:عندكم|عندك|متوفر|موجوده?|متاح|سعره|سعرها|سعر|كام|تفاصيل|ايه|بكام|عامله?|فيه|في)(?= |$)/g," "));
+ if(!phrase||!products.some(([,re])=>re.test(phrase)))return false;
+ let a;
+ try{a=parse(phrase)}catch{return reply("حدّد الصنف والكمية عشان أحسب السعر بدقة.")}
+ if(typeof a.id!=="number")return reply(list.filter(p=>(a.id==="duck"?[4,5]:[1,2,3]).includes(p.id)).map(p=>p.name+" · "+fmt(p.price)+" للكيلو").join("\n"));
+ const p=getProduct(a.id);if(!p.available)return reply(p.name+" مش متاح دلوقتي.");
+ focusId=p.id;
+ if(stage==="order"||priceOnly)priceOnly=true;
+ if(stage==="order"||stage==="weight"){pending=[{id:p.id,q:null,mode:"add"}];stage="weight"}
+ return reply(p.name+" · "+fmt(p.price)+" للـ"+p.unit+(a.q&&a.q!==1?"، "+a.q+" "+p.unit+" بـ"+fmt(p.price*a.q):"")+(key.includes("تفاصيل")?"\n"+p.desc:"")+(stage==="weight"?"\nتحب أضيف كام "+p.unit+"؟":""));
 }
 function submit(raw){
   raw=raw.trim();
@@ -384,15 +488,37 @@ function submit(raw){
   if(stage!=="phone")phonePart="";
   el("#heard").textContent=stage==="order"?raw:"";
   try{
-    if(/^(?:اقفل|خروج|الغاء|الغي الامر|وقف|توقف|الغاء الامر)$/.test(s))return dismiss();
-    if(/^(?:ارجع|رجوع|رجعني للمنيو|المنيو|رجوع للمنيو)$/.test(s)){pending=[];stage="order";return say("تحب تطلب إيه؟");}
-    if(/^(?:افتح السله|افتح السله بتاعتي|وريني السله|كمل طلبي|كمل اوردر|خش علي السله|افتح السله لو سمحت|افتح سله المشتريات|السله|سله المشتريات|عرض السله|كمل|كمل الطلب|خلص الطلب|انهاء الطلب|اتمام الطلب|خلصنا|لا|لا شكرا|لا كده تمام|لا كدا تمام|كدا تمام|لا شكرا كمل|مش عايز حاجه تاني|لا خلاص كده|لا خلاص|خلاص|كده تمام|لا كمل الطلب|كمل الاوردر|خلص الاوردر|كده خلاص|تمام كده)$/.test(s))return checkout();
-    if(/^(?:الحساب كام|بكام|كام الحساب|الاجمالي|الاجمالي كام|كله بكام|بكام كده|المجموع كام|بكام كله|حسابي كام)$/.test(s))return say(cart.length?summary().split("\n").pop():"السلة فاضية.");
-    if(/^(?:استلام|استلام من المحل|توصيل)$/.test(s)){
-      showCart();document.querySelectorAll(".delivery-toggle button")[s==="توصيل"?0:1].click();return checkout();
+    const intent=command(s);
+    const yes=/^(?:اه|ايوه|نعم|تمام|ماشي|موافق|اوك|اوكي|صح|بالظبط|تمام يلا)$/.test(s);
+    const no=/^(?:لا|لا شكرا|لا كده تمام|لا كدا تمام|مش عايز حاجه تانيه?|لا خلاص كده|لا خلاص|كفايه كده|مش عاوز حاجه تانيه?)$/.test(s);
+    if(intent==="إنهاء المحادثة")return dismiss();
+    if(intent==="المساعدة"){pause();guide.open=true;guide.scrollIntoView({block:"nearest"});return}
+    guide.open=false;
+    if(answer(s))return;
+    if(!intent&&/^(?:ايه|ما|هل|ازاي|ليه|فين|متي|امتي|انهي|بتعملوا|بتبيعوا|عندكم|عندك|ممكن اعرف) /.test(s)){
+      return say("أقدر أساعدك في الأصناف والأسعار والتوصيل والطلب. ممكن توضح سؤالك؟","info");
     }
-    if(/^(?:ارسل|ارسال|ارسل علي الواتساب|ابعت علي الواتساب|ابعت|ابعت الطلب|ارسل الطلب|افتح واتساب|افتح الواتساب|تاكيد الارسال)$/.test(s)){
-      if(stage!=="review")return checkout();
+    if(intent==="عرض السلة"||intent==="إجمالي الحساب")return basket();
+    if(intent==="إضافة أصناف"||s==="تمام عايز ازود")return more();
+    if(intent==="إتمام الشراء"||(yes&&looking))return proceed();
+    if(no){
+      if(looking||stage==="review"||stage in fieldNames)return more();
+      if(pending.length)return more();
+      return checkout();
+    }
+    looking=false;
+    if(yes){
+      if(stage==="review")return say("راجع الطلب. لو كل حاجة صح قول «أرسل» لفتح واتساب.");
+      if(stage in fieldNames)return say(questions[stage]);
+      if(pending.length)return resolve();
+      return more();
+    }
+    if(intent==="التوصيل"||intent==="الاستلام"){
+      if(!cart.length&&!pending.length)return basket();
+      showCart();document.querySelectorAll(".delivery-toggle button")[intent==="التوصيل"?0:1].click();return proceed();
+    }
+    if(intent==="فتح واتساب"){
+      if(stage!=="review")return proceed();
       if(!cart.length||!info("name")||!phone(info("phone"))||(delivery()&&!info("address")))return checkout();
       const msg="طلب جديد من "+CONFIG.shopName+"\n"+review()+"\nطريقة الاستلام: "+byId("deliveryMethod").value;
       dismiss();
@@ -404,6 +530,14 @@ function submit(raw){
       showCart();pending=[];
       stage=edit[1].startsWith("اسم")?"name":edit[1].startsWith("عنوان")?"address":"phone";
       return say(questions[stage]);
+    }
+        if(stage in fieldNames||stage==="review"){
+      if(/^(?:مش عايز|مش عاوز|استني|ثواني|لا تبعت|متبعتش|ما تبعتش|مش دلوقتي|مش موافق|مش عايز ابعت|مش عايز اشتري|بلاش|الغاء الطلب|الغي الطلب|شكرا|تمام شكرا|تراجع)$/.test(s))return pause("وقفت هنا، والسلة محفوظة. تقدر تعدّل أو تكمّل وقت ما تحب.");
+      if(products.some(([,re])=>re.test(clean(s)))&&/(?:^| )(?:شيل|زود|ضيف|اضف|احذف|نقص|خلي|عدل|كيلو|جوز)(?: |$)/.test(s)&&!/(?:شارع|عماره|منطقه|حي|اسمي|عنواني)/.test(s)){
+        stage="order";afterItems=true;
+      }else if(/^(?:اشتري|كمل|افتح|السله|ابعت|ارسل|عدل|شيل|احذف|زود|ضيف|اعرض|عايز|عاوز|ممكن|هل|ايه|ازاي|مش|لا|ليه|امتي|بكام|كام|فين|تمام|شكرا)(?: |$)/.test(s)||/[؟?]/.test(raw)){
+        return say(stage==="review"?"راجع الطلب. تقدر تعدل بياناتك أو تقول أرسل.":questions[stage]);
+      }
     }
     if(stage in fieldNames){
       let value=raw;
@@ -427,6 +561,12 @@ function submit(raw){
       return checkout();
     }
     if(/^(?:اه|ايوه|نعم|عايز ازود|تمام عايز ازود)$/.test(s)&&stage==="order")return say("تحب تطلب إيه؟");
+    s=s.replace(/^(?:طب |طيب )/,"");
+    const finishOrder=s.match(/^(.+?) (?:و ?|ثم |وبعدين |و بعدين )(?:كمل الطلب|اكمل الطلب|خلص الطلب|كمل الاوردر|كمل الشراء|اشتري|خلاص كده|كده تمام)$/);
+    if(finishOrder){s=finishOrder[1];afterItems=true}
+    if(priceOnly&&products.some(([,re])=>re.test(clean(s)))){
+      priceOnly=false;pending=[];stage="order";
+    }
     const correction=/^(?:لا |قصدي |اقصد |بدل |غيره |غيرها )/.test(s);
     s=s.replace(/^(?:لا +)?(?:قصدي |اقصد |مش ده |غيره |غيرها |بدل )?/,"").replace(/^لا /,"");
     if(stage==="type"||stage==="product"||stage==="weight"){
@@ -470,6 +610,7 @@ function submit(raw){
     }else pending=parseList(s);
     resolve();
   }catch(e){
+    afterItems=false;
     if(!["weight","product","type"].includes(stage)||!pending.some(a=>a.q===null||typeof a.id!=="number")){pending=[];stage="order";}
     input.value=raw;
     say(e instanceof TypeError?"حاول مرة تانية أو استخدم المنيو.":e.message);
@@ -558,7 +699,7 @@ class CloudTurn {
    if(!res.ok)throw Error();
    const {text}=await res.json();
    if(this.closed)return;
-   if(!text||/بيضا.*ولا بلدي.*ولا ساسو/.test(norm(text)))return this.onerror({error:"no-speech"});
+   if(!text||/بيضا.*ولا بلدي.*ولا ساسو|محتاج ك[ا]?م كيلو من الصنف ده/.test(norm(text)))return this.onerror({error:"no-speech"});
    this.onresult({results:[Object.assign([{transcript:text}],{isFinal:true})]});
   }catch{if(!this.closed)this.onerror({error:"cloud-error"})}
  }
@@ -710,8 +851,9 @@ el("#sound").onclick=()=>{
 el("#manual").onclick=()=>{dismiss();showCart()};
 el("#next").onclick=()=>{
   stop();hush();draftToCheck="";input.value="";el("#heard").textContent="";
-  if(stage==="review")submit("أرسل");
-  else if(stage==="order")checkout();
+  if(looking)proceed();
+  else if(stage==="review")submit("أرسل");
+  else if(stage==="order")proceed();
   else submit("ارجع");
 };
 el("#close").onclick=dismiss;
@@ -723,7 +865,7 @@ dialog.addEventListener("click",e=>{if(e.target===dialog){
 }});
 launch.onclick=()=>{
   dialog.showModal();
-  if(inCart()&&cart.length)checkout();
+  if(inCart()&&cart.length)basket();
   else {
     say("أهلًا بيك في طيور البنفسج. تحب تطلب إيه النهارده؟");
     el("#heard").textContent="جرّب «كيلو ونص بانيه» أو «افتح السلة».";
