@@ -7,10 +7,14 @@ const digits = s => s.replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15));
 const norm = s => digits(s).toLowerCase().replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
   .replace(/[ً-ْـ]/g,"").replace(/(\d)[٫,،](?=\d)/g,"$1.").replace(/[؟?!،,؛:]+/g," ").replace(/\.$/,"").trim().replace(/\s+/g," ");
 const numbers = {صفر:0,زيرو:0,واحد:1,واحده:1,اتنين:2,اثنين:2,اثنان:2,تنين:2,تلاته:3,ثلاثه:3,تلات:3,ثلاث:3,اربعه:4,اربع:4,خمسه:5,خمس:5,سته:6,ست:6,سبعه:7,سبع:7,تمانيه:8,ثمانيه:8,تمنيه:8,تسعه:9,تسع:9,عشره:10,عشر:10,حداشر:11,اتناشر:12};
-function phone(raw) {
+function phoneDigits(raw) {
   let parts=norm(raw).replace(/^(?:رقم(?:ي| الموبايل| التليفون| الهاتف)?|موبايلي|تليفوني)\s*/,"").replace(/[()+-]/g," ").trim().split(/\s+/);
   if(parts.some(w=>!(/^\d+$/.test(w)||Object.hasOwn(numbers,w))))return "";
   const value=parts.map(w=>numbers[w]??w).join("").replace(/^(?:0020|20)(?=1\d{9}$)/,"0");
+  return value;
+}
+function phone(raw){
+  const value=phoneDigits(raw);
   return /^01[0125]\d{8}$/.test(value)?value:"";
 }
 const products = [
@@ -104,8 +108,8 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
 <main>
 <div id="prompt" role="status"></div><div id="heard"></div>
-<button id="listen">${mic}<span>اتكلم دلوقتي</span></button>
-<small id="notice">اضغط الميكروفون لكل رد. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
+<button id="listen">${mic}<span>ابدأ المحادثة</span></button>
+<small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
 <form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
 <div id="details" hidden></div>
 </main>
@@ -130,7 +134,11 @@ function review(){
     (byId("custNotes").value.trim()?"\nملاحظات: "+byId("custNotes").value.trim():"");
 }
 const player=new Audio();
-function hush(){player.pause();player.removeAttribute("src");player.load()}
+function hush(){
+  generation++;clearTimeout(playbackTimer);
+  player.onplaying=player.onended=player.onerror=null;
+  player.pause();
+}
 function playPrompt(message){
   const key=message.startsWith("أهلًا")?"normal":
     message.includes("فاضية")?"empty":message.startsWith("تمام")?"add3":
@@ -141,9 +149,23 @@ function playPrompt(message){
     message.includes("محتاج كام كيلو")?"weight":message===questions.name?"name":
     message===questions.phone?"num3":message===questions.address?"address":"retry";
   const clip=window.shopVoiceAudio?.[key];
-  if(!clip){el("#heard").textContent="الرد الصوتي مش متاح حاليًا. تقدر تكمّل من هنا.";return}
+  if(!clip)return resumeAfter();
+  const token=++generation;
+  const finish=()=>{
+    if(token!==generation)return;
+    hush();
+    resumeAfter();
+  };
+  if(running)status("المساعد بيرد… اضغط للإيقاف");
+  player.onended=player.onerror=finish;
+  playbackTimer=setTimeout(finish,2500);
+  player.onplaying=()=>{
+    if(token!==generation)return;
+    clearTimeout(playbackTimer);
+    playbackTimer=setTimeout(finish,Math.min(10000,1000*(player.duration||7)+900));
+  };
   player.src="data:audio/mpeg;base64,"+clip;
-  player.play().catch(err=>{if(err.name!=="AbortError"&&dialog.open)el("#heard").textContent="تعذّر تشغيل الصوت. تقدر تكمّل من هنا."});
+  try {player.play()?.catch(finish)} catch {finish()}
 }
 function say(message){
   el("#prompt").textContent=message;
@@ -158,16 +180,18 @@ function say(message){
   input.placeholder=stage==="order"?"مثلاً كيلو ونص بانيه":stage==="review"?"مثلاً عدّل العنوان":"اكتب ردك هنا";
   input.inputMode=stage==="phone"?"tel":"text";
   hush();
-  if(sound&&dialog.open)playPrompt(message);
+  if(sound&&dialog.open&&!message.startsWith("كمّل باقي الرقم"))playPrompt(message);
+  else resumeAfter();
 }
 function stop(){
+  clearTimeout(restartTimer);
   clearTimeout(timer);
   const old=active;active=null;
-  if(old)old.abort();
-  listen.classList.remove("on");listen.querySelector("span").textContent="اتكلم دلوقتي";
+  if(old){try{old.abort()}catch{}}
+  if(!running)status("ابدأ المحادثة");
 }
 function dismiss(){
-  stop();hush();dialog.close();input.value="";pending=[];stage="order";
+  pause();phonePart="";dialog.close();input.value="";pending=[];stage="order";
   el("#heard").textContent=el("#details").textContent=el("#prompt").textContent="";
 }
 function showCart(){if(!inCart())openCart()}
@@ -216,19 +240,20 @@ function resolve(){
 }
 function submit(raw){
   raw=raw.trim();
-  if(!raw){stop();return;}
+  if(!raw){pause();return;}
   stop();hush();input.value="";
   let s=norm(raw);
+  if(stage!=="phone")phonePart="";
   el("#heard").textContent=stage==="order"?raw:"";
   try{
     if(/^(?:اقفل|خروج|الغاء|الغي الامر|وقف|توقف|الغاء الامر)$/.test(s))return dismiss();
     if(/^(?:ارجع|رجوع|رجعني للمنيو|المنيو|رجوع للمنيو)$/.test(s)){pending=[];stage="order";return say("تحب تطلب إيه؟");}
-    if(/^(?:افتح السله|السله|سله المشتريات|عرض السله|كمل|كمل الطلب|خلص الطلب|انهاء الطلب|اتمام الطلب|خلصنا|لا|لا شكرا)$/.test(s))return checkout();
+    if(/^(?:افتح السله|افتح السله لو سمحت|افتح سله المشتريات|السله|سله المشتريات|عرض السله|كمل|كمل الطلب|خلص الطلب|انهاء الطلب|اتمام الطلب|خلصنا|لا|لا شكرا|لا كده تمام|لا خلاص|خلاص|كده تمام|لا كمل الطلب|كمل الاوردر|خلص الاوردر|كده خلاص|تمام كده)$/.test(s))return checkout();
     if(/^(?:الحساب كام|بكام|كام الحساب|الاجمالي|الاجمالي كام|المجموع كام|بكام كله|حسابي كام)$/.test(s))return say(cart.length?summary().split("\n").pop():"السلة فاضية.");
     if(/^(?:استلام|استلام من المحل|توصيل)$/.test(s)){
       showCart();document.querySelectorAll(".delivery-toggle button")[s==="توصيل"?0:1].click();return checkout();
     }
-    if(/^(?:ارسل|ارسال|ابعت|ابعت الطلب|ارسل الطلب|افتح واتساب|افتح الواتساب|تاكيد الارسال)$/.test(s)){
+    if(/^(?:ارسل|ارسال|ارسل علي الواتساب|ابعت علي الواتساب|ابعت|ابعت الطلب|ارسل الطلب|افتح واتساب|افتح الواتساب|تاكيد الارسال)$/.test(s)){
       if(stage!=="review")return checkout();
       if(!cart.length||!info("name")||!phone(info("phone"))||(delivery()&&!info("address")))return checkout();
       const msg="طلب جديد من "+CONFIG.shopName+"\n"+review()+"\nطريقة الاستلام: "+byId("deliveryMethod").value;
@@ -245,7 +270,15 @@ function submit(raw){
     if(stage in fieldNames){
       let value=raw;
       if(stage==="phone"){
-        value=phone(raw);
+        const chunk=phoneDigits(raw);
+        const combined=phonePart+chunk;
+        value=phone(raw)||phone(combined);
+        if(!value&&chunk&&/^0(?:1(?:[0125]\d{0,7})?)?$/.test(combined)){
+          phonePart=combined;
+          say("كمّل باقي الرقم: "+phonePart);
+          return;
+        }
+        phonePart="";
         if(!value)return say("الرقم لازم يكون ١١ رقم. قوله رقم رقم، أو اكتبه في الخانة.");
       }else{
         value=value.replace(stage==="name"?/^(?:[اأ]نا |[اإ]سمي |[اإ]سمى |الاسم )/:/^(?:عنواني |عنوانى |العنوان )/,"").trim();
@@ -258,14 +291,18 @@ function submit(raw){
     if(stage==="type"){
       const a=pending.find(x=>typeof x.id==="string"),duck=a.id==="duck";
       const reply=s.replace(/^(?:بط|فراخ) /,"").replace(/^ال/,"");
-      const id=duck?({بلدي:4,مسكوفي:5,مسكوڤي:5})[reply]:({بلدي:2,بيضا:1,بيضه:1,بيضاء:1,ساسو:3})[reply];
+      const kind=reply.match(/(?:^| )(بلدي|مسكوفي|مسكوڤي|بيضا|بيضه|بيضاء|ساسو)(?: |$)/)?.[1];
+      const id=duck?({بلدي:4,مسكوفي:5,مسكوڤي:5})[kind]:({بلدي:2,بيضا:1,بيضه:1,بيضاء:1,ساسو:3})[kind];
       if(typeof id!=="number")return say(duck?"اختار بلدي أو مسكوفي.":"اختار بيضاء أو بلدي أو ساسو.");
+      const extra=reply.replace(kind,"").trim();
+      if(extra)a.q=quantity(extra,getProduct(id));
       a.id=id;return resolve();
     }
     if(stage==="weight"){
       const a=pending.find(x=>x.q===null);
       a.q=quantity(s,getProduct(a.id));return resolve();
     }
+    if(stage==="order"&&/^(?:اه|ايوه|نعم|عايز ازود)$/.test(s))return say("تحب تطلب إيه؟");
     pending=parseList(s);
     resolve();
   }catch(e){
@@ -274,40 +311,91 @@ function submit(raw){
   }
 }
 
-function start(){
-  input.blur();
-  if(active){stop();el("#heard").textContent="الاستماع متوقف";return}
-  hush();
+// Keep one session across turns. Never listen while a shop prompt is playing.
+let running=false, retries=0, restartTimer, playbackTimer, generation=0, phonePart="";
+function status(text){
+  listen.classList.toggle("on",running);
+  listen.setAttribute("aria-pressed",String(running));
+  listen.querySelector("span").textContent=text;
+}
+function pause(reason=""){
+  running=false;retries=0;
+  stop();hush();status("ابدأ المحادثة");
+  if(reason)el("#heard").textContent=reason;
+}
+function resumeAfter(delay=160){
+  clearTimeout(restartTimer);
+  if(!running||!dialog.open||document.hidden)return;
+  status("لحظة… اضغط للإيقاف");
+  restartTimer=setTimeout(beginTurn,delay);
+}
+function beginTurn(){
+  if(!running||active||!dialog.open||document.hidden)return;
   let rec;
-  try {rec=new Recognition()} catch {el("#heard").textContent="اكتب طلبك هنا، الميكروفون غير متاح.";return}
-  active=rec;rec.lang="ar-EG";rec.continuous=false;rec.interimResults=false;rec.maxAlternatives=1;
-  listen.classList.add("on");listen.querySelector("span").textContent="بسمعك… اضغط للإيقاف";
-  el("#heard").textContent="";
-  rec.onresult=e=>{
-    if(active!==rec||!dialog.open)return;
-    const text=Array.from(e.results).filter(r=>r.isFinal).map(r=>r[0].transcript).join(" ");
-    if(text)submit(text);
+  try {rec=new Recognition()} catch {return pause("الميكروفون غير متاح. تقدر تكتب طلبك.")}
+  active=rec;
+  rec.lang="ar-EG";
+  rec.continuous=false;
+  rec.interimResults=true;
+  rec.maxAlternatives=1;
+  const valid=()=>active===rec&&running&&dialog.open&&!document.hidden;
+  function retry(code){
+    if(!valid())return;
+    stop();
+    const errors={
+      "not-allowed":"اسمح للمتصفح باستخدام الميكروفون، أو اكتب ردّك.",
+      "service-not-allowed":"خدمة الصوت غير متاحة. تقدر تكمّل بالكتابة.",
+      "audio-capture":"تأكد إن الميكروفون متاح وجرّب تاني.",
+      "language-not-supported":"المتصفح مش بيدعم التعرّف على العربي. استخدم الكتابة."
+    };
+    if(errors[code])return pause(errors[code]);
+    if(++retries>2)return pause(code==="network"?"خدمة الصوت مش متصلة. جرّب تاني أو اكتب ردّك.":"وقّفنا الاستماع مؤقتًا. اضغط للمتابعة أو اكتب ردّك.");
+    el("#heard").textContent=code==="network"?"بنعيد الاتصال بخدمة الصوت…":"ما سمعتش الرد. هسمعك تاني…";
+    resumeAfter(code==="network"?900*retries:380);
+  }
+  const watchdog=ms=>{clearTimeout(timer);timer=setTimeout(()=>retry("timeout"),ms)};
+  rec.onstart=()=>{
+    if(!valid())return;
+    status("بسمعك… اضغط للإيقاف");
+    watchdog(13500);
   };
-  const fail=message=>{if(active!==rec)return;stop();el("#heard").textContent=message};
-  rec.onerror=e=>fail(({"not-allowed":"الميكروفون مقفول. اسمح باستخدامه أو اكتب ردك.","audio-capture":"الميكروفون مش متاح، ممكن تكتب طلبك.","network":"خدمة الصوت مش متصلة. اكتب ردك أو حاول تاني."})[e.error]||"ما سمعتش بوضوح، جرّب تاني أو اكتب الرد.");
-  rec.onend=()=>fail("اضغط الميكروفون وحاول تاني.");
-  timer=setTimeout(()=>fail("انتهى وقت الاستماع. اضغط للتجربة تاني."),25000);
-  try{rec.start()}catch{fail("التسجيل مش متاح، استخدم الكتابة.")}
+  rec.onspeechstart=()=>{if(valid())watchdog(18000)};
+  rec.onresult=e=>{
+    if(!valid())return;
+    const results=Array.from(e.results);
+    const text=results.map(r=>r[0].transcript).join(" ").trim();
+    if(!text)return;
+    el("#heard").textContent=text;
+    if(!results.every(r=>r.isFinal)){watchdog(6500);return}
+    retries=0;
+    submit(text);
+  };
+  rec.onerror=e=>retry(e.error);
+  rec.onend=()=>retry("end");
+  status("بفتح الميكروفون… اضغط للإيقاف");
+  watchdog(9000);
+  try{rec.start()}catch{retry("start")}
 }
 listen.hidden=!Recognition;
-if(!Recognition)el("#notice").textContent="المتصفح ده مش بيدعم التعرّف على الصوت. تقدر تكتب طلبك هنا أو تستخدم المنيو.";
-listen.onclick=start;
-el("form").onsubmit=e=>{e.preventDefault();submit(input.value)};
-input.onfocus=()=>{stop();hush()};
+if(!Recognition)el("#notice").textContent="الصوت غير مدعوم في المتصفح ده. اكتب طلبك هنا أو استخدم المنيو.";
+listen.onclick=()=>{
+  if(running)return pause("الاستماع متوقف. تقدر تكمّل من نفس الخطوة.");
+  input.blur();hush();running=true;retries=0;
+  el("#heard").textContent="";
+  beginTurn();
+};
+el("form").onsubmit=e=>{e.preventDefault();pause();submit(input.value)};
+input.onfocus=()=>pause();
 el("#sound").onclick=()=>{
-  sound=!sound;hush();
+  sound=!sound;
   el("#sound").textContent=sound?"الصوت شغّال":"صامت";
   el("#sound").setAttribute("aria-pressed",String(sound));
-  if(sound)say(el("#prompt").textContent);
+  if(!sound){hush();if(!active)resumeAfter()}
+  else if(!running)say(el("#prompt").textContent);
 };
 el("#manual").onclick=()=>{dismiss();showCart()};
 el("#next").onclick=()=>{
-  stop();input.value="";el("#heard").textContent="";
+  stop();hush();input.value="";el("#heard").textContent="";
   if(stage==="review")submit("أرسل");
   else if(stage==="order")checkout();
   else submit("ارجع");
@@ -341,8 +429,8 @@ for(const node of [modal,dialog,document.querySelector(".nav-links"),byId("light
   if(node)observer.observe(node,{attributes:true,attributeFilter:["class","open"]});
 document.addEventListener("focusin",position);
 document.addEventListener("focusout",()=>requestAnimationFrame(position));
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stop();hush()}});
-window.addEventListener("pagehide",()=>{stop();hush()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open)pause("اضغط للمتابعة.")});
+window.addEventListener("pagehide",()=>pause());
 window.addEventListener("resize",position);
 window.visualViewport?.addEventListener("resize",position);
 modal.querySelector(".cart-panel").addEventListener("animationend",position);
