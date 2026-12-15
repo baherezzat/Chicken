@@ -29,7 +29,17 @@ const products = [
 ].map(([id,re])=>[id,new RegExp("(?:^| )(?:ال)?(?:"+re+")"+(id>=8?"(?: (?:ال)?فراخ)?":"")+"(?= |$)")]);
 // Normalize spoken menu phrases separately from names, addresses and phones.
 function spoken(s){
-  return s.replace(/(\d)(?=[ا-ي])/g,"$1 ").replace(/([ا-ي])(?=\d)/g,"$1 ")
+  return s.replace(/(?:^| )(?:كيلو|كليو|كيلوا|كيلوجرام) (?:و ?نص|ونصف|ونصه|ونصّ)(?= |$)/g," كيلو ونص")
+    .replace(/(?:^| )(?:كليو|كيلوا|كيلو جرامات|كيلو جراما)(?= |$)/g," كيلو")
+    .replace(/(?:^| )(?:جوزين|زوجين|اتنين جوز)(?= |$)/g," 2 جوز")
+    .replace(/(?:^| )(?:اجواز|ازواج|جوز حمام)(?= |$)/g,m=>m.includes("حمام")?m:" جوز")
+    .replace(/(?:^| )(?:وراك|الوراك|الاوراك|اوراك|ورك)(?= |$)/g," اوراك")
+    .replace(/(?:^| )(?:ال)?(?:بانيه|بانيه فراخ|بانيهات|بانيه الفراخ|بانيه دجاج|فراخ بانيه)(?= |$)/g," بانيه")
+    .replace(/(?:^| )(?:ال)?(?:فراخ|فراخه|فراخات|فرخ|دجاجه)(?= |$)/g," فراخ")
+    .replace(/(?:^| )(?:ال)?(?:بلدى|بلدي|بلديه)(?= |$)/g," بلدي")
+    .replace(/(?:^| )(?:ال)?(?:ساسو|صاصو|ساسوو)(?= |$)/g," ساسو")
+    .replace(/(?:^| )(?:الف|١٠٠٠) جرام(?= |$)/g," كيلو")
+    .replace(/(\d)(?=[ا-ي])/g,"$1 ").replace(/([ا-ي])(?=\d)/g,"$1 ")
     .replace(/(?:^| )(?:والنصف|ونصف|و نص|و نصف|ونص)(?= |$)/g," ونص")
     .replace(/(?:^| )(?:كبد|كبده|الكبد|الكبده) و ?(?:ال)?قوانص/g," قوانص")
     .replace(/(?:^| )(?:كيلو ?جرام|كيلو ?غرام|كيلوجرامات|كيلوهات|كيلوات|كيلوا|كيلو ?غرامات|كجم|كغ|كيلو ?جرامات|kg)(?= |$)/g," كيلو")
@@ -47,7 +57,7 @@ function spoken(s){
     .replace(/(?:^| )(?:كيلو الا نص|كيلو الا نصف)(?= |$)/g," نص كيلو")
     .replace(/\s+/g," ").trim();
 }
-const filler=new Set(("انا لو سمحت بعد اذنك فضلك من عندك حضرتك ممكن عاوز عايز عاوزه عايزه عاوزين عايزين عوز عائز محتاج محتاجه نفسي حابب عاوزك عايزك حابه اطلب طلب طلبت اديني تديني هات هاتلي هاتي هاتيلي تجيبلي تجيب جيب جيبلي ابعتلي اعملي اعمللي حط حطلي حطيت حطي حطيلي ضيف اضف تضيف ضيفلي ضيفي اضيف لي ليا لنا بس منه منها منهم منو منهالي فيه فيها كمان بقي بقه ياريت اه ايوه تمام طيب ماشي خلاص شكرا شكراا يا باشا استاذ معلم ريت اللي هو هي عباره عن يكون يكونوا وزن وزنه وزنها كميه الكميه مقدار عدد بالظبط بوزن بسعره عندي خد في علي عالسله السله للسله الطلب للطلب المشتريات ده دي دا دول كده كدا فقط بليز لوسمحت وعايز وعاوز").split(" "));
+const filler=new Set(("انا عاوزلي عاوزين عايزلي حضرتك عايزك اديني اديلي ادينيلي تدينيلي ممكنلي كمان حابب اشترى اشتري عاوزهولي لو سمحت بعد اذنك فضلك من عندك حضرتك ممكن عاوز عايز عاوزه عايزه عاوزين عايزين عوز عائز محتاج محتاجه نفسي حابب عاوزك عايزك حابه اطلب طلب طلبت اديني تديني هات هاتلي هاتي هاتيلي تجيبلي تجيب جيب جيبلي ابعتلي اعملي اعمللي حط حطلي حطيت حطي حطيلي ضيف اضف تضيف ضيفلي ضيفي اضيف لي ليا لنا بس منه منها منهم منو منهالي فيه فيها كمان بقي بقه ياريت اه ايوه تمام طيب ماشي خلاص شكرا شكراا يا باشا استاذ معلم ريت اللي هو هي يلا طيب حضرتك حاجه كدا لو تكرمت الله يخليك معلش اسمعني اولا دلوقتي عباره عن يكون يكونوا وزن وزنه وزنها كميه الكميه مقدار عدد بالظبط بوزن بسعره عندي خد في علي عالسله السله للسله الطلب للطلب المشتريات ده دي دا دول كده كدا فقط بليز لوسمحت وعايز وعاوز").split(" "));
 function clean(s){
   return spoken(s).replace(/^(?:السلام عليكم|صباح الخير|مساء الخير|ازيك|اهلا|اهلا بيك) */,"")
     .split(" ").filter(w=>w&&!filler.has(w)).join(" ");
@@ -134,6 +144,9 @@ header{position:sticky;top:0;z-index:2;padding:10px 14px;background:var(--green-
 header b{flex:1;font-size:18px}header button{min-width:38px;min-height:38px;color:white;background:#ffffff1c;padding:4px 8px}
 main{padding:14px 16px 6px}
 #prompt{font-weight:800;font-size:17px;white-space:pre-line;overflow-wrap:anywhere}
+#choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#choices:empty{display:none}
+#choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:14px;background:#eff6ec;border-radius:20px}
 #heard{font-size:13px;color:#625c53;overflow-wrap:anywhere}
 #listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:16px}
 #listen.on{background:var(--green-dark)}
@@ -153,7 +166,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;
 <div id="prompt" role="status"></div><div id="heard"></div>
 <button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
-<form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
+<div id="choices"></div><form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
 <div id="details" hidden></div>
 </main>
 <footer><button id="next">كمّل الطلب</button><button id="manual">عرض السلة</button></footer>
@@ -179,7 +192,7 @@ function review(){
 const player=new Audio();
 function hush(){
   generation++;clearTimeout(playbackTimer);
-  player.onplaying=player.onended=player.onerror=null;
+  player.onplaying=player.onended=player.onerror=player.onpause=null;
   player.pause();
 }
 function playPrompt(message){
@@ -201,17 +214,43 @@ function playPrompt(message){
   };
   if(running)status("المساعد بيرد… اضغط للإيقاف");
   player.onended=player.onerror=finish;
+  player.onpause=()=>{if(player.paused&&player.currentTime>0)finish()};
   playbackTimer=setTimeout(finish,2500);
   player.onplaying=()=>{
     if(token!==generation)return;
     clearTimeout(playbackTimer);
     playbackTimer=setTimeout(finish,Math.min(10000,1000*(player.duration||7)+900));
   };
-  player.playbackRate=1.03;
+  player.playbackRate=1.07;
   player.src="data:audio/mpeg;base64,"+clip;
   try {player.play()?.catch(finish)} catch {finish()}
 }
+function options(list=[]){
+  const box=el("#choices");
+  box.replaceChildren();
+  for(const title of list){
+    const button=document.createElement("button");
+    button.type="button";button.textContent=title;
+    button.onclick=()=>submit(title);
+    box.append(button);
+  }
+}
+function shortcuts(){
+  if(draftToCheck)return options(["أيوه","لا"]);
+  if(stage==="type"){
+    const group=pending.find(x=>typeof x.id==="string")?.id;
+    return options(group==="duck"?["بط بلدي","بط مسكوفي"]:group==="baladi"?["فراخ بلدي","بط بلدي"]:["فراخ بيضاء","فراخ بلدي","ساسو"]);
+  }
+  if(stage==="weight"){
+    const item=pending.find(x=>x.q===null);
+    if(item)return options(getProduct(item.id)?.unit==="جوز"?["جوز","جوزين","٣ أجواز"]:["نص كيلو","كيلو","كيلو ونص","٢ كيلو"]);
+  }
+  if(stage==="product")return options(["بانيه","فراخ","بط","أوراك","صدور","أرانب","حمام"]);
+  if(stage==="review")return options(["عدّل الاسم","عدّل الرقم","عدّل العنوان"]);
+  return options();
+}
 function say(message){
+  shortcuts();
   el("#prompt").textContent=message;
   dialog.scrollTop=0;
   el("#heard").textContent=stage==="order"||stage==="weight"||stage==="type"?el("#heard").textContent:"";
@@ -235,6 +274,7 @@ function stop(){
   if(!running)status("ابدأ المحادثة");
 }
 function dismiss(){
+  options();
   pause();draftToCheck="";phonePart="";lastId=null;lastChange=null;dialog.close();input.value="";pending=[];stage="order";
   el("#heard").textContent=el("#details").textContent=el("#prompt").textContent="";
 }
@@ -300,19 +340,35 @@ let draftToCheck="";
 function understands(text){
   try{return parseList(norm(text)).every(x=>x.id!==null)}catch{return false}
 }
+function menuSuggestion(text){
+  // Suggest plausible Egyptian dictation errors only for an explicit confirmation.
+  const pairs=[
+    [/(^| )(?:ال)?(?:فراح|فراخخ|فراخا|فراخه|فراغ|فراخات|فراحي|فراخنا|فراخيه)(?= |$)/,"فراخ"],
+    [/(^| )(?:ال)?(?:بنيه|بانيها|بني|بانيات|بانيو|بانيني|بانياء|بينيه|بانييه)(?= |$)/,"بانيه"],
+    [/(^| )(?:ال)?(?:باط|بطط|بطل|بطن)(?= |$)/,"بط"],
+    [/(^| )(?:ال)?(?:ورق|اوراق|ارواك|اوراكه)(?= |$)/,"أوراك"],
+    [/(^| )(?:ال)?(?:مسقوفي|مسكوفيه|مسكوفى|مسقوف|مسكو في|موسكو في)(?= |$)/,"مسكوفي"]
+  ];
+  for(const [pattern,word] of pairs){
+    const changed=norm(text).replace(pattern,"$1"+word);
+    if(changed!==norm(text)&&understands(changed))return changed;
+  }
+  return "";
+}
 function isCommand(text){
-  return /(?:سله|ارسل|ابعت|كمل|الحساب|الاجمالي|خلص|اقفل|توقف|رجوع|استلام|توصيل|شيل|عدل|زود|قلل|قصدي|بكام|لا|تمام)/.test(norm(text));
+  return /(?:سله|ارسل|ابعت|كمل|الحساب|الاجمالي|خلص|اقفل|توقف|رجوع|استلام|توصيل|شيل|عدل|زود|قلل|قصدي|بكام|^لا |تمام)/.test(norm(text));
 }
 function submit(raw){
   raw=raw.trim();
   if(!raw){pause();return;}
+  options();
   stop();hush();input.value="";
   if(draftToCheck){
     const maybe=draftToCheck;draftToCheck="";
     if(/^(ايوه|اه|نعم|بالضبط|صح|تمام|اكد|تاكيد|مظبوط)$/.test(norm(raw)))raw=maybe;
     else if(/^(لا|غلط|مش صح)$/.test(norm(raw)))return say("تحب تطلب إيه؟");
   }
-  let s=norm(raw);
+  let s=norm(raw).replace(/\s+/g," ");
   if(stage==="order"||stage==="review"){
     const split=raw.split(/[،,؛]+(?![٠-٩0-9])/).map(norm).filter(Boolean);
     if(split.length>1&&split.every(part=>products.some(([,re])=>re.test(clean(part.replace(/^و/,""))))))
@@ -323,8 +379,8 @@ function submit(raw){
   try{
     if(/^(?:اقفل|خروج|الغاء|الغي الامر|وقف|توقف|الغاء الامر)$/.test(s))return dismiss();
     if(/^(?:ارجع|رجوع|رجعني للمنيو|المنيو|رجوع للمنيو)$/.test(s)){pending=[];stage="order";return say("تحب تطلب إيه؟");}
-    if(/^(?:افتح السله|افتح السله لو سمحت|افتح سله المشتريات|السله|سله المشتريات|عرض السله|كمل|كمل الطلب|خلص الطلب|انهاء الطلب|اتمام الطلب|خلصنا|لا|لا شكرا|لا كده تمام|لا خلاص|خلاص|كده تمام|لا كمل الطلب|كمل الاوردر|خلص الاوردر|كده خلاص|تمام كده)$/.test(s))return checkout();
-    if(/^(?:الحساب كام|بكام|كام الحساب|الاجمالي|الاجمالي كام|المجموع كام|بكام كله|حسابي كام)$/.test(s))return say(cart.length?summary().split("\n").pop():"السلة فاضية.");
+    if(/^(?:افتح السله|افتح السله بتاعتي|وريني السله|كمل طلبي|كمل اوردر|خش علي السله|افتح السله لو سمحت|افتح سله المشتريات|السله|سله المشتريات|عرض السله|كمل|كمل الطلب|خلص الطلب|انهاء الطلب|اتمام الطلب|خلصنا|لا|لا شكرا|لا كده تمام|لا كدا تمام|كدا تمام|لا شكرا كمل|مش عايز حاجه تاني|لا خلاص كده|لا خلاص|خلاص|كده تمام|لا كمل الطلب|كمل الاوردر|خلص الاوردر|كده خلاص|تمام كده)$/.test(s))return checkout();
+    if(/^(?:الحساب كام|بكام|كام الحساب|الاجمالي|الاجمالي كام|كله بكام|بكام كده|المجموع كام|بكام كله|حسابي كام)$/.test(s))return say(cart.length?summary().split("\n").pop():"السلة فاضية.");
     if(/^(?:استلام|استلام من المحل|توصيل)$/.test(s)){
       showCart();document.querySelectorAll(".delivery-toggle button")[s==="توصيل"?0:1].click();return checkout();
     }
@@ -410,11 +466,12 @@ function submit(raw){
     if(!["weight","product","type"].includes(stage)||!pending.some(a=>a.q===null||typeof a.id!=="number")){pending=[];stage="order";}
     input.value=raw;
     say(e instanceof TypeError?"حاول مرة تانية أو استخدم المنيو.":e.message);
+    if(stage==="order")options(["بانيه","فراخ","بط","أوراك","صدور","أرانب","حمام"]);
   }
 }
 
 // Keep one session across turns. Never listen while a shop prompt is playing.
-let running=false, retries=0, restartTimer, playbackTimer, generation=0, phonePart="";
+let useHints=true, running=false, retries=0, restartTimer, playbackTimer, generation=0, phonePart="";
 function status(text){
   listen.classList.toggle("on",running);
   listen.setAttribute("aria-pressed",String(running));
@@ -439,11 +496,26 @@ function beginTurn(){
   rec.lang="ar-EG";
   rec.continuous=false;
   rec.interimResults=true;
-  rec.maxAlternatives=3;
-  let draft='';
+  rec.maxAlternatives=5;
+  // Browser hints are optional; never require an additional speech service.
+  let hinted=false;
+  if(useHints && "phrases" in rec && window.SpeechRecognitionPhrase && ["order","type","weight","product"].includes(stage)){
+    try{
+      const words=["بانيه","فراخ بيضا","فراخ بلدي","فراخ ساسو","بط مسكوفي","بط بلدي","أوراك","دبابيس","كبد وقوانص","أرانب","حمام","صدور","نص كيلو","كيلو ونص","اتنين كيلو","كمّل الطلب","شيل","زوّد"];
+      rec.phrases=words.map(w=>new SpeechRecognitionPhrase(w,2));
+      hinted=true;
+    }catch{useHints=false}
+  }
+  let draft="",deadline=Date.now()+16000,heardSpeech=false;
+  const startSpeech=()=>{
+    if(!heardSpeech){heardSpeech=true;deadline=Date.now()+(stage==="address"?19000:12500)}
+  };
   const valid=()=>active===rec&&running&&dialog.open&&!document.hidden;
   function retry(code){
     if(!valid())return;
+    if(hinted&&["phrases-not-supported","language-not-supported","start","service-not-allowed"].includes(code)){
+      useHints=false;stop();return resumeAfter(100);
+    }
     // Some engines finish with a partial transcript. Confirm it instead of dropping it.
     if(draft&&["end","timeout","network","no-speech","aborted"].includes(code)){
       stop();retries=0;input.value=draft;
@@ -463,34 +535,42 @@ function beginTurn(){
       "language-not-supported":"المتصفح مش بيدعم التعرّف على العربي. استخدم الكتابة."
     };
     if(errors[code])return pause(errors[code]);
+    if(code==="timeout"&&!heardSpeech)return pause("مفيش صوت واضح. اضغط للمتابعة أو اكتب طلبك.");
     if(++retries>2)return pause(code==="network"?"خدمة الصوت مش متصلة. جرّب تاني أو اكتب ردّك.":"وقّفنا الاستماع مؤقتًا. اضغط للمتابعة أو اكتب ردّك.");
     el("#heard").textContent=code==="network"?"بنعيد الاتصال بخدمة الصوت…":"ما سمعتش الرد. هسمعك تاني…";
     resumeAfter(code==="network"?900*retries:380);
   }
-  const watchdog=ms=>{clearTimeout(timer);timer=setTimeout(()=>retry("timeout"),ms)};
+  const watchdog=ms=>{
+    clearTimeout(timer);
+    timer=setTimeout(()=>retry("timeout"),Math.max(0,Math.min(ms,deadline-Date.now())));
+  };
   rec.onstart=()=>{
     if(!valid())return;
     status("بسمعك… اضغط للإيقاف");
-    watchdog(13500);
+    watchdog(10000);
   };
-  rec.onspeechstart=()=>{if(valid())watchdog(18000)};
-  rec.onspeechend=()=>{if(valid())watchdog(2000)};
+  rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(11000)}};
+  rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");watchdog(1600)}};
   rec.onresult=e=>{
     if(!valid())return;
     const results=Array.from(e.results);
     const text=results.map(r=>r[0].transcript).join(" ").trim();
     if(!text)return;
+    startSpeech();
     el("#heard").textContent=text;
-    if(!results.every(r=>r.isFinal)){draft=text;watchdog(2600);return}
+    if(!results.every(r=>r.isFinal)){
+      if(text!==draft){draft=text;watchdog(stage==="address"||stage==="phone"?3200:2200)}
+      return;
+    }
     draft="";retries=0;
 
     if(stage==="order"&&results.length===1&&!draftToCheck){
       const alternatives=Array.from(results[0]).slice(1);
       // Never silently replace the first candidate with a different item or amount.
-      if(alternatives.length&&!understands(text)&&!isCommand(text)){
-        const option=alternatives.find(x=>understands(x.transcript));
+      if(!understands(text)&&!isCommand(text)){
+        const option=alternatives.find(x=>!isCommand(x.transcript)&&understands(x.transcript))?.transcript||menuSuggestion(text);
         if(option){
-          stop();draftToCheck=option.transcript.trim();input.value=draftToCheck;
+          stop();draftToCheck=option.trim();input.value=draftToCheck;
           return say("هو ده اللي تقصده؟ «"+draftToCheck+"» قول أيوه أو صحّح الطلب.");
         }
       }
@@ -500,7 +580,7 @@ function beginTurn(){
   rec.onerror=e=>retry(e.error);
   rec.onend=()=>retry("end");
   status("بفتح الميكروفون… اضغط للإيقاف");
-  watchdog(9000);
+  watchdog(5500);
   try{rec.start()}catch{retry("start")}
 }
 listen.hidden=!Recognition;
