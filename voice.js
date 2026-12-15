@@ -151,7 +151,7 @@ main{padding:14px 16px 6px}
 #engine small{font-size:13px;line-height:1.5} #switchEngine{font-size:14px;color:var(--green-dark);background:#f4eedc;margin:4px 0;padding:6px 10px} #engine [hidden]{display:none}
 #skipReply{width:100%;color:var(--green-dark);background:#f4eedc;min-height:44px;margin-top:8px}
 #skipReply[hidden]{display:none}
-#listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:17px}
+#micLevel{width:100%;height:9px;display:block;margin:10px 0 0;border:0;accent-color:var(--green-dark)}#micLevel[hidden]{display:none}#listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:17px}
 #listen.on{background:var(--green-dark)}
 #listen.on svg{animation:beat .8s ease-in-out alternate infinite}
 @keyframes beat{to{transform:scale(.75);opacity:.6}}
@@ -169,7 +169,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:15px;
 <div id="prompt" role="status"></div><div id="heard"></div>
 <div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص وفهم أسئلة المنيو. تقدر تكتب في أي وقت.</small><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
 <button id="skipReply" hidden type="button">اتكلم دلوقتي</button>
-<button id="listen">${mic}<span>ابدأ المحادثة</span></button>
+<progress id="micLevel" max="1" value="0" aria-label="مستوى صوت الميكروفون" hidden></progress><button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
 <div id="choices"></div><form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
 <div id="details" hidden></div><details id="guide"><summary>دليل الكلام والأوامر</summary><p>جرّب تسأل «إيه الفرق بين البانيه والصدور؟» أو «إيه ينفع للشوي؟» أو «الأوردر هيوصل إمتى؟». مع Whisper، أسئلة المنيو المفتوحة بتتعالج على Cloudflare.</p><p><b>اطلب بطريقتك</b><br>عايز كيلو ونص بانيه و٢ كيلو بط بلدي · بانيه نص كيلو · هاتلي جوز حمام · حطلي نص كيلو منه · كيلو بانيه وكمّل الطلب</p><p><b>الأصناف</b><br>فراخ بيضاء أو بلدي أو ساسو، بط بلدي أو مسكوفي، أرانب، حمام، صدور، بانيه، أوراك، دبابيس، أجنحة أو جوانح، شيش طاووق، كبد وقوانص، شاورما.</p><p><b>الكمية</b><br>نص أو نصف كيلو · ٥٠٠ جرام · كيلو · كيلو ونص · كيلوين · اتنين كيلو · أرقام عربية أو إنجليزية. الحمام بالجوز.</p><p><b>اسأل قبل ما تختار</b><br>إيه المتاح · الأسعار · إيه العروض · أرخص حاجة إيه · رشحلي حاجة · عندكم بانيه · بكام البانيه · نص كيلو بكام · إيه أنواع الفراخ · أنواع البط · بتوصلوا فين · التوصيل بكام · فاضل كام على التوصيل المجاني · مواعيد العمل · عنوان المحل</p><p><b>غيّر الكمية أو الصنف</b><br>زوّد · زودلي · زوّده نص كيلو · نقص · قلل · خلي · خليه كيلو · غير · عدّل · قصدي بلدي · شيل · احذف · امسح · الغي · شيله</p><p><b>الرد حسب السؤال</b><br>أيوه · آه · نعم · تمام · ماشي · لا · لا شكرا · خلاص كده. بعد الإضافة، «أيوه» لإضافة صنف و«لا» لإكمال الشراء. عند عرض السلة، «أيوه» لإكمال الشراء. فتح واتساب يحتاج أمر إرسال صريح بعد المراجعة.</p></details>
@@ -426,6 +426,7 @@ function basket(){
  say(summary().split("\n").pop()+"\n"+tail);
 }
 function proceed(){
+ if(stage in fieldNames&&!looking)return say(questions[stage]);
  if(priceOnly){priceOnly=false;pending=[];stage="order"}
  looking=false;
  if(pending.length){afterItems=true;return resolve()}
@@ -504,9 +505,9 @@ async function understand(raw){
    }
    return explain(ps.map(x=>x.name+" · "+fmt(x.price)+" للـ"+x.unit+"\n"+x.desc).join("\n")+(ps.length===1&&qty>0&&qty<=50&&Number.isInteger(qty/p.step)?"\n"+qty+" "+p.unit+" بـ"+fmt(qty*p.price):""));
   }
-  if(intent==="ORDER"&&stage==="order"&&ps.length===1&&!b&&qty>0&&qty<=50&&Number.isInteger(qty/ps[0].step)){
+  if(intent==="ORDER"&&stage==="order"&&ps.length===1&&!b&&qty>=0&&qty<=50&&!/(?:مش |بلاش |شيل|نقص|احذف|امسح|الغي|بكام|سعر)/.test(norm(raw))&&!/[؟?]/.test(raw)&&Number.isInteger(qty/ps[0].step)){
    const p=ps[0];
-   const proposal=qty+" "+p.unit+" "+p.name;
+   const proposal=(qty?qty+" "+p.unit+" ":"")+p.name;
    if(understands(proposal)){
     draftToCheck=proposal;
     return say("هو ده اللي تقصده؟ «"+proposal+"» قول أيوه عشان أضيفه أو لا.");
@@ -517,6 +518,36 @@ async function understand(raw){
  finally{clearTimeout(limit);if(req===inquiry)inquiry=null}
 }
 
+function heardAs(raw){
+ const s=norm(raw).replace(/[.،…!؟]+$/g,"").trim();
+ // Never reinterpret a person's name, phone or address as a menu item.
+ if(stage==="name"&&/^(?:كمال|كامل)$/.test(s))return raw.replace(/[.،؟!]+$/,"");
+ if(!draftToCheck&&stage in fieldNames&&!/^(?:عندكم|عندكو|عندك |كمل |اعرض |وريني )/.test(s))return raw;
+ const short=s.replace(/^(?:(?:طب|طيب|لو سمحت|ممكن|يلا|تمام|انا|عايز|عاوز|بعد اذنك|قول لي|قولي) )+/,"").replace(/ (?:بقي|بقا|لو سمحت|النهارده|النهارده ايه|دلوقتي|يا باشا|من فضلك)$/,"");
+ if(/^(?:كمال|كم[ال]?ل|كمل|كملي|كامل|اكمل|نكمل|كممل|كملوا|كملو|كمللي|كمل لي|كملنا|كمل كمل)(?: (?:الطلب|طلب|طلبي|الشرا|الشراء|اوردر|الاوردر|الاوردار|الطالب|الطلبات))?$/.test(short)&&!/^كامل$/.test(short))return "كمل الطلب";
+ if(/^(?:(?:كمل |كمل الطلب )?(?:عند ?ك(?:م|و|وم|وا|ن)?|عندكو|عندكو م|عندكموا) ?(?:ايه+|اي|اه|ي|ايش|ايه تاني|ايه متاح|ايه من المنتجات|ايه في المنيو|ايه في القايمه|ايه في المحل)|ايه (?:اللي )?(?:عندكم|عندكو|عندك|متاح|الموجود|الموجود عندكم|المتاح عندكم|المتوفر|الاصناف)|(?:وريني|اعرض|عرض|افتح|هات|اقرا) (?:لي )?(?:المنيو|القائمه|المنتجات|الاصناف))$/.test(short))return "عندكم ايه";
+ if(/^(?:اعرض|عرض|ارض|ارد|اعرد|اعرضلي|افتح|وريني|وريلي|افتحلي|اعرضلي|ورينيلي) (?:لي )?(?:ال)?(?:سله|سلح|سلحه|سلع|سلا|سلت|صله|صلاه|سله المشتريات|سله الطلبات|عربه التسوق)$/.test(short))return "عرض السله";
+ if(/^(?:ايو|ايوا|ايووه|ايوه ايوه|اه ايوه|اها|ايوه تمام|ايو تمام|ايوه صح|اه صح|اه تمام)$/.test(s))return "ايوه";
+ if(/^(?:لا لا|لاء|لا مش ده|لا مش صح|لا غلط)$/.test(s))return "لا";
+ return raw;
+}
+function phoneticProposal(raw){
+ const s=norm(raw);
+ if(/(?:مش|بلاش|شيل|نقص|امسح|سعر|بكام|احذف|الغ|^لا |متضيف|ماتضيف|ما تضيف)/.test(s)||questionLike(s)||/[؟?]/.test(raw))return "";
+ const fixed=s.replace(/^(?:ايس|عيس) /,"")
+  .replace(/(?:^| )(?:موسكيلو|مسكيلو|نصكيلو|نس كيلو|نوس كيلو|نص كيلوا|نص كلو)(?= |$)/g," نص كيلو")
+  .replace(/كيلو (?:نس|نص|ونس|وانص|ونصه)(?= |$)/g,"كيلو ونص")
+  .replace(/(?:^| )(?:بني|بنيه|بانيي|بانيها|بينيه|بانياء|بانيا|بانيني|بنيي)(?= |$)/g," بانيه")
+  .replace(/(?:بط|بات|باط) (?:باري|بليدي|بلديي|بلد|بلدى|بلادي)/g,"بط بلدي")
+  .replace(/(?:^| )(?:فراح|فراغ|فراحي|فراخخ)(?= |$)/g," فراخ").trim();
+ if(fixed===s||!fixed||understands(s))return "";
+ try{
+  const x=parseList(fixed);
+  if(x.length!==1||x[0].mode!=="add")return "";
+  if(x[0].id===null&&stage!=="weight"&&fixed!=="نص كيلو")return "";
+  return fixed;
+ }catch{return ""}
+}
 function submit(raw){
   cancelInquiry();
   raw=raw.trim();
@@ -524,11 +555,12 @@ function submit(raw){
   options();
   stop();hush();input.value="";
   if(draftToCheck){
+    raw=heardAs(raw);
     const maybe=draftToCheck;draftToCheck="";
     if(/^(ايوه|اه|نعم|بالضبط|صح|تمام|اكد|تاكيد|مظبوط)$/.test(norm(raw)))raw=maybe;
-    else if(/^(لا|غلط|مش صح)$/.test(norm(raw)))return say("تحب تطلب إيه؟");
+    else if(/^(لا|غلط|مش صح)$/.test(norm(raw)))return stage in fieldNames?say(questions[stage]):pending.length?resolve():say("تحب تطلب إيه؟");
   }
-  let s=norm(raw).replace(/\s+/g," ");
+  let s=norm(heardAs(raw)).replace(/\s+/g," ");
   if(stage==="order"||stage==="review"){
     const split=raw.split(/[،,؛]+(?![٠-٩0-9])/).map(norm).filter(Boolean);
     if(split.length>1&&split.every(part=>products.some(([,re])=>re.test(clean(part.replace(/^و/,""))))))
@@ -554,6 +586,11 @@ function submit(raw){
       return understand(raw);
     }
     if(/(?:مواعيد العمل|مواعيدكم|بتفتحوا|بتقفلوا|شغالين|فاتحين|بتفتح[و]? الساعه|بتقفل[و]? الساعه|opening hours)/.test(s))return say(CONFIG.workingHours,"info");
+    if(/^(?:عندكم ايه|عندك ايه|ايه المتاح|وريني المنيو)$/.test(s)){
+      answer("عندكم ايه");
+      if(stage==="order")options(["فراخ","بط","بانيه","أوراك","أرانب","حمام",...(cart.length?["كمّل الطلب"]:[])]);
+      return;
+    }
     if(answer(s))return;
     if(!intent&&(questionLike(s)||/[؟?]/.test(raw)&&stage==="order"&&!understands(s)))return understand(raw);
     if(intent==="عرض السلة"||intent==="إجمالي الحساب")return basket();
@@ -669,7 +706,7 @@ function submit(raw){
     resolve();
   }catch(e){
     afterItems=false;
-    if(cloud&&stage==="order"&&!pending.length&&!products.some(([,re])=>re.test(clean(s)))&&!isCommand(s))return understand(raw);
+    if(cloud&&stage==="order"&&!pending.length&&!isCommand(s)&&!/(?:ربع|تلت|ثلث|جرام|غرام|\d+\.\d|شيل|نقص|احذف|امسح|الغ|غير|خلي|بدل|^لا )/.test(s))return understand(raw);
     if(!["weight","product","type"].includes(stage)||!pending.some(a=>a.q===null||typeof a.id!=="number")){pending=[];stage="order";}
     input.value=raw;
     say(e instanceof TypeError?"حاول مرة تانية أو استخدم المنيو.":e.message);
@@ -684,7 +721,7 @@ function status(text){
   listen.setAttribute("aria-pressed",String(running));
   listen.querySelector("span").textContent=text;
 }
-let cloud=false,stream,ctx,session=0;
+let cloud=false,stream,ctx,session=0,manualUntil=0;
 function releaseMic(){
  session++;
  stream?.getTracks().forEach(t=>t.stop());stream=null;
@@ -694,6 +731,9 @@ function wav(parts,rate){
  const src=new Float32Array(parts.reduce((n,p)=>n+p.length,0));
  let off=0;
  for(const p of parts){src.set(p,off);off+=p.length}
+ let peak=0;for(const x of src)peak=Math.max(peak,Math.abs(x));
+ const gain=Math.min(10,.8/Math.max(.0001,peak));
+ if(gain>1)for(let i=0;i<src.length;i++)src[i]*=gain;
  const samples=Math.floor(src.length*16000/rate);
  const buf=new ArrayBuffer(44+samples*2),v=new DataView(buf);
  v.setUint32(0,0x52494646);v.setUint32(4,buf.byteLength-8,true);v.setUint32(8,0x57415645);
@@ -707,12 +747,34 @@ function wav(parts,rate){
  }
  return buf;
 }
+const processors=new WeakMap();
+async function captureNode(c){
+ if(c.audioWorklet&&window.AudioWorkletNode){
+  if(!processors.has(c))processors.set(c,(async()=>{
+   const source=`class ShopMic extends AudioWorkletProcessor{
+    constructor(){super();this.reset()}
+    reset(){this.p=new Float32Array(Math.round(sampleRate*.02));this.i=0}
+    process(inputs){
+     const a=inputs[0][0];if(!a)return true;
+     for(let x of a){this.p[this.i++]=x;if(this.i===this.p.length){this.port.postMessage(this.p,[this.p.buffer]);this.reset()}}
+     return true
+    }
+   }registerProcessor('shop-mic',ShopMic)`;
+   const url=URL.createObjectURL(new Blob([source],{type:"text/javascript"}));
+   try{await c.audioWorklet.addModule(url);return true}catch{return false}finally{URL.revokeObjectURL(url)}
+  })());
+  if(await processors.get(c)){
+   try{return new AudioWorkletNode(c,"shop-mic",{channelCount:1,channelCountMode:"explicit",outputChannelCount:[1]})}catch{}
+  }
+ }
+ return c.createScriptProcessor(1024,1,1);
+}
 class CloudTurn {
  abort(){
   this.closed=true;this.detach();this.controller?.abort();
  }
  detach(){
-  if(this.node){this.node.onaudioprocess=null;this.node.disconnect();this.src.disconnect();this.node=null}
+  if(this.node){el("#micLevel").hidden=true;if(this.node.port){this.node.port.onmessage=null;this.node.port.close()}else this.node.onaudioprocess=null;this.node.disconnect();this.src.disconnect();this.node=null}
  }
  async start(){
   const id=session;
@@ -720,46 +782,78 @@ class CloudTurn {
    ctx??=new (window.AudioContext||window.webkitAudioContext)();
    await ctx.resume();
    if(this.closed||session!==id)return;
-   if(!stream?.getAudioTracks().some(t=>t.readyState==="live")){
+   if(!stream?.getAudioTracks().some(t=>t.readyState==="live"&&t.enabled)){
     const micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(this.closed||session!==id){micStream.getTracks().forEach(t=>t.stop());return}
     stream=micStream;
+    micStream.getAudioTracks()[0].onended=()=>{if(session===id&&running)pause("الميكروفون اتفصل. وصّله واضغط عشان نكمّل.")};
    }
-   this.src=ctx.createMediaStreamSource(stream);
-   const node=this.node=ctx.createScriptProcessor(2048,1,1),rate=ctx.sampleRate,dt=2048/rate;
-   let parts=[],quiet=0,talk=0,started=false,noise=.002,hot=0;
-   node.onaudioprocess=e=>{
+   const c=ctx,rate=c.sampleRate,node=await captureNode(c);
+   if(this.closed||session!==id){node.disconnect();node.port?.close();return}
+   this.node=node;
+   this.src=c.createMediaStreamSource(stream);
+   const meter=el("#micLevel");
+   meter.hidden=false;meter.value=0;
+   let parts=[],quiet=0,talk=0,started=false,noise=.001,hot=0,recent=[],frames=0,peak=0;
+   const finish=()=>{
+    if(this.closed||!this.node||!started)return;
+    this.detach();this.onspeechend();
+    if(quiet<.26)parts.push(new Float32Array(Math.floor(rate*.26)));
+    this.send(wav(parts,rate));
+   };
+   const processFrame=p=>{
     if(this.closed||!this.node)return;
-    const p=e.inputBuffer.getChannelData(0).slice();
+    const dt=p.length/rate;
     let rms=0;for(const x of p)rms+=x*x;
     rms=Math.sqrt(rms/p.length);
+    if(++frames%3===0)meter.value=Math.min(1,Math.sqrt(rms*9));
     parts.push(p);
-    const voiced=rms>Math.max(.004,Math.min(.035,noise*(started?1.8:2.55)));
-    if(!started){
-     if(!voiced)noise=noise*.9+rms*.1;
-     
-     if(parts.length*dt>.55)parts.shift();
-     hot=voiced?hot+dt:Math.max(0,hot-dt*.65);
-     if(hot<.058)return;
-     started=true;this.onspeechstart();
+    recent.push(rms);if(recent.length>Math.ceil(.9/dt))recent.shift();
+    if(recent.length>=9&&frames%4===0){
+     const floor=recent.slice().sort((a,b)=>a-b)[Math.floor(recent.length*.18)];
+     noise=started?Math.min(noise,floor):Math.min(.04,floor);
     }
+    if(!started){
+     if(parts.length*dt>.65)parts.shift();
+     const voice=rms>Math.max(.00125,noise*2.35);
+     hot=voice?hot+dt:Math.max(0,hot-dt*.7);
+     if(hot<.045)return;
+     started=true;talk=hot;this.onspeechstart();
+     this.finish=finish;status("بسمعك… اضغط لما تخلّص");
+    }
+    peak=Math.max(peak*.994,rms);
+    const voiced=rms>Math.max(.0011,noise*1.75,peak*.065);
     quiet=voiced?0:quiet+dt;if(voiced)talk+=dt;
-    if(quiet>(stage==="address"||stage==="phone"?1.5:1.05)){
-     if(talk<.065){started=false;hot=talk=quiet=0;parts=[];return}
-     this.detach();this.onspeechend();this.send(wav(parts,rate));
+    if(recent.length>=Math.floor(.8/dt)&&frames%5===0){
+     const lo=Math.min(...recent),hi=Math.max(...recent);
+     if(lo>.001&&hi<lo*1.65){
+      noise=lo;
+      if(peak<hi*1.5){
+       started=false;hot=talk=quiet=peak=0;parts=parts.slice(-Math.ceil(.45/dt));this.finish=null;
+       status("في صوت في الخلفية… بسمعك");return;
+      }
+      quiet=Math.max(quiet,.8);
+     }
+    }
+    const gap=stage==="address"||stage==="phone"?1.45:(stage==="type"||stage==="weight"||draftToCheck) ? .8 : 1.04;
+    if(quiet>gap){
+     if(talk<.07){started=false;hot=talk=quiet=peak=0;parts=[];this.finish=null;return}
+     finish();
     }else if(parts.length*dt>22.8)this.onerror({error:"too-long"});
    };
-   this.src.connect(node);node.connect(ctx.destination);this.onstart();
+   if(node.port)node.port.onmessage=e=>processFrame(e.data);
+   else node.onaudioprocess=e=>processFrame(e.inputBuffer.getChannelData(0).slice());
+   this.src.connect(node);node.connect(c.destination);this.onstart();
   }catch(e){if(!this.closed)this.onerror({error:e.name==="NotAllowedError"?"not-allowed":"audio-capture"})}
  }
  async send(body){
   this.controller=new AbortController();
   try{
-   const res=await fetch("/api/voice/transcribe",{method:"POST",headers:{"Content-Type":"audio/wav","X-Voice-Consent":"yes","X-Menu":stage==="order"&&!draftToCheck?"1":"0"},body,signal:this.controller.signal});
+   const res=await fetch("/api/voice/transcribe",{method:"POST",headers:{"Content-Type":"audio/wav","X-Voice-Consent":"yes","X-Turn":draftToCheck?"confirm":stage==="order"||stage==="product"?"menu":stage==="weight"||stage==="type"?stage:"plain"},body,signal:this.controller.signal});
    if(!res.ok)throw Error();
    const {text}=await res.json();
    if(this.closed)return;
-   if(!text||/بيضا.*ولا بلدي.*ولا ساسو|محتاج ك[ا]?م كيلو من الصنف ده/.test(norm(text)))return this.onerror({error:"no-speech"});
+   if(!text||/^(?:شكرا (?:لكم )?علي المشاهده|اشتركوا في القناه|ترجمه نانسي قنقر)$/.test(norm(text))||/بيضا.*ولا بلدي.*ولا ساسو|محتاج ك[ا]?م كيلو من الصنف ده/.test(norm(text)))return this.onerror({error:"no-speech"});
    this.onresult({results:[Object.assign([{transcript:text}],{isFinal:true})]});
   }catch{if(!this.closed)this.onerror({error:"cloud-error"})}
  }
@@ -774,10 +868,10 @@ function resumeAfter(delay=90){
   clearTimeout(restartTimer);
   if(!running||!dialog.open||document.hidden)return;
   status("لحظة… اضغط للإيقاف");
-  restartTimer=setTimeout(beginTurn,delay);
+  restartTimer=setTimeout(beginTurn,Math.max(delay,manualUntil-Date.now()));
 }
 function beginTurn(){
-  if(!running||active||!dialog.open||document.hidden)return;
+  if(!running||active||inquiry||!dialog.open||document.hidden)return;
   let rec;
   try {rec=cloud?new CloudTurn():new Recognition()} catch {return pause("الميكروفون غير متاح. تقدر تكتب طلبك.")}
   active=rec;
@@ -796,7 +890,7 @@ function beginTurn(){
   }
   let draft="",deadline=Date.now()+16000,heardSpeech=false;
   const startSpeech=()=>{
-    if(!heardSpeech){heardSpeech=true;deadline=Date.now()+(stage==="address"?24000:16000)}
+    if(!heardSpeech){heardSpeech=true;deadline=Date.now()+(cloud?24000:stage==="address"?24000:16000)}
   };
   const valid=()=>active===rec&&running&&dialog.open&&!document.hidden;
   function retry(code){
@@ -840,12 +934,13 @@ function beginTurn(){
     status("بسمعك… اضغط للإيقاف");
     watchdog(10000);
   };
-  rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(stage==="address"?22000:15000)}};
+  rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(cloud?23500:stage==="address"?22000:15000)}};
   rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");deadline=Date.now()+(cloud?9100:4900);watchdog(cloud?9000:4800)}};
   rec.onresult=e=>{
     if(!valid())return;
     const results=Array.from(e.results);
-    const text=results.map(r=>r[0].transcript).join(" ").trim();
+    const heard=results.map(r=>r[0].transcript).join(" ").trim();
+    const text=heardAs(heard);
     if(!text)return;
     startSpeech();
     el("#heard").textContent=text;
@@ -855,7 +950,18 @@ function beginTurn(){
     }
     draft="";retries=0;
 
-    if(stage==="order"&&results.length===1&&!draftToCheck){
+    if(stage==="name"&&/^(?:كمال|كامل)$/.test(norm(heard))&&!draftToCheck){
+      stop();draftToCheck="اسمي "+text;input.value="";
+      return say("هو ده اللي تقصده؟ اسم حضرتك «"+text+"»؟ قول أيوه أو قول اسمك بالكامل.");
+    }
+    if(!draftToCheck&&["order","type","weight","product"].includes(stage)&&!command(norm(text))){
+      const candidate=phoneticProposal(text);
+      if(candidate){
+       stop();draftToCheck=candidate;input.value="";
+       return say("هو ده اللي تقصده؟ «"+candidate+"» قول أيوه أو صحّح الطلب.");
+      }
+    }
+    if(stage==="order"&&results.length===1&&!draftToCheck&&!command(norm(text))&&!questionLike(norm(text))){
       const alternatives=Array.from(results[0]).slice(1);
       // Never silently replace the first candidate with a different item or amount.
       if(!understands(text)&&!isCommand(text)){
@@ -894,6 +1000,7 @@ listen.hidden=!Recognition;
 if(!Recognition)el("#notice").textContent="الصوت غير مدعوم في المتصفح ده. اكتب طلبك هنا أو استخدم المنيو.";
 el("#skipReply").onclick=()=>{if(running&&!active){hush();clearTimeout(restartTimer);beginTurn()}};
 listen.onclick=()=>{
+  if(running&&active?.node&&active.finish){manualUntil=Date.now()+650;return active.finish()}
   if(running)return pause("الاستماع متوقف. تقدر تكمّل من نفس الخطوة.");
   input.blur();hush();running=true;retries=0;
   el("#heard").textContent="";
