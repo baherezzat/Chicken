@@ -167,12 +167,12 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:15px;
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
 <main>
 <div id="prompt" role="status"></div><div id="heard"></div>
-<div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص. تقدر تكتب في أي وقت.</small><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
+<div id="engine" hidden><small>مع Whisper، صوتك بما فيه بيانات التوصيل بيتبعت لـ Cloudflare لتحويله لنص وفهم أسئلة المنيو. تقدر تكتب في أي وقت.</small><button type="button" id="switchEngine">استخدم صوت المتصفح</button></div>
 <button id="skipReply" hidden type="button">اتكلم دلوقتي</button>
 <button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
 <div id="choices"></div><form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
-<div id="details" hidden></div><details id="guide"><summary>دليل الكلام والأوامر</summary><p><b>اطلب بطريقتك</b><br>عايز كيلو ونص بانيه و٢ كيلو بط بلدي · بانيه نص كيلو · هاتلي جوز حمام · حطلي نص كيلو منه · كيلو بانيه وكمّل الطلب</p><p><b>الأصناف</b><br>فراخ بيضاء أو بلدي أو ساسو، بط بلدي أو مسكوفي، أرانب، حمام، صدور، بانيه، أوراك، دبابيس، أجنحة أو جوانح، شيش طاووق، كبد وقوانص، شاورما.</p><p><b>الكمية</b><br>نص أو نصف كيلو · ٥٠٠ جرام · كيلو · كيلو ونص · كيلوين · اتنين كيلو · أرقام عربية أو إنجليزية. الحمام بالجوز.</p><p><b>اسأل قبل ما تختار</b><br>إيه المتاح · الأسعار · إيه العروض · أرخص حاجة إيه · رشحلي حاجة · عندكم بانيه · بكام البانيه · نص كيلو بكام · إيه أنواع الفراخ · أنواع البط · بتوصلوا فين · التوصيل بكام · فاضل كام على التوصيل المجاني · مواعيد العمل · عنوان المحل</p><p><b>غيّر الكمية أو الصنف</b><br>زوّد · زودلي · زوّده نص كيلو · نقص · قلل · خلي · خليه كيلو · غير · عدّل · قصدي بلدي · شيل · احذف · امسح · الغي · شيله</p><p><b>الرد حسب السؤال</b><br>أيوه · آه · نعم · تمام · ماشي · لا · لا شكرا · خلاص كده. بعد الإضافة، «أيوه» لإضافة صنف و«لا» لإكمال الشراء. عند عرض السلة، «أيوه» لإكمال الشراء. فتح واتساب يحتاج أمر إرسال صريح بعد المراجعة.</p></details>
+<div id="details" hidden></div><details id="guide"><summary>دليل الكلام والأوامر</summary><p>جرّب تسأل «إيه الفرق بين البانيه والصدور؟» أو «إيه ينفع للشوي؟» أو «الأوردر هيوصل إمتى؟». مع Whisper، أسئلة المنيو المفتوحة بتتعالج على Cloudflare.</p><p><b>اطلب بطريقتك</b><br>عايز كيلو ونص بانيه و٢ كيلو بط بلدي · بانيه نص كيلو · هاتلي جوز حمام · حطلي نص كيلو منه · كيلو بانيه وكمّل الطلب</p><p><b>الأصناف</b><br>فراخ بيضاء أو بلدي أو ساسو، بط بلدي أو مسكوفي، أرانب، حمام، صدور، بانيه، أوراك، دبابيس، أجنحة أو جوانح، شيش طاووق، كبد وقوانص، شاورما.</p><p><b>الكمية</b><br>نص أو نصف كيلو · ٥٠٠ جرام · كيلو · كيلو ونص · كيلوين · اتنين كيلو · أرقام عربية أو إنجليزية. الحمام بالجوز.</p><p><b>اسأل قبل ما تختار</b><br>إيه المتاح · الأسعار · إيه العروض · أرخص حاجة إيه · رشحلي حاجة · عندكم بانيه · بكام البانيه · نص كيلو بكام · إيه أنواع الفراخ · أنواع البط · بتوصلوا فين · التوصيل بكام · فاضل كام على التوصيل المجاني · مواعيد العمل · عنوان المحل</p><p><b>غيّر الكمية أو الصنف</b><br>زوّد · زودلي · زوّده نص كيلو · نقص · قلل · خلي · خليه كيلو · غير · عدّل · قصدي بلدي · شيل · احذف · امسح · الغي · شيله</p><p><b>الرد حسب السؤال</b><br>أيوه · آه · نعم · تمام · ماشي · لا · لا شكرا · خلاص كده. بعد الإضافة، «أيوه» لإضافة صنف و«لا» لإكمال الشراء. عند عرض السلة، «أيوه» لإكمال الشراء. فتح واتساب يحتاج أمر إرسال صريح بعد المراجعة.</p></details>
 </main>
 <footer><button id="next">كمّل الطلب</button><button id="manual">عرض السلة</button></footer>
 </dialog>`;
@@ -296,6 +296,7 @@ function say(message,kind){
   else resumeAfter();
 }
 function stop(){
+  cancelInquiry();
   clearTimeout(restartTimer);
   clearTimeout(timer);
   const old=active;active=null;
@@ -457,7 +458,7 @@ function answer(s){
  }
  const query=/^(?:في |عندك |عندكم |متوفر |متاح |فيه |سعر |بكام |كام سعر |ايه سعر |ايه تفاصيل )| (?:بكام|سعره كام|سعرها كام|عامل كام|عامله كام|متاح|متوفر|موجود|موجوده|بكام الكيلو)$/.test(key);
  if(!query)return false;
- if(/^(?:في|فيه|عندك|عندكم|متوفر|متاح) /.test(key)&&!products.some(([,re])=>re.test(clean(key))))return reply("مش لاقي الصنف ده في المنيو. قول «إيه المتاح» عشان تشوف الأصناف.");
+ if(/^(?:في|فيه|عندك|عندكم|متوفر|متاح) /.test(key)&&!products.some(([,re])=>re.test(clean(key))))return false;
  const phrase=clean(key.replace(/(?:^| )(?:عندكم|عندك|متوفر|موجوده?|متاح|سعره|سعرها|سعر|كام|تفاصيل|ايه|بكام|عامله?|فيه|في)(?= |$)/g," "));
  if(!phrase||!products.some(([,re])=>re.test(phrase)))return false;
  let a;
@@ -469,7 +470,55 @@ function answer(s){
  if(stage==="order"||stage==="weight"){pending=[{id:p.id,q:null,mode:"add"}];stage="weight"}
  return reply(p.name+" · "+fmt(p.price)+" للـ"+p.unit+(a.q&&a.q!==1?"، "+a.q+" "+p.unit+" بـ"+fmt(p.price*a.q):"")+(key.includes("تفاصيل")?"\n"+p.desc:"")+(stage==="weight"?"\nتحب أضيف كام "+p.unit+"؟":""));
 }
+let inquiry=null;
+function cancelInquiry(){inquiry?.abort();inquiry=null}
+function questionLike(s){
+ return /(?:^| )(?:بكام|بكم|قد ايه|كام|ليه|ازاي|ايه|انهي|امتي|فين|ينفع|مناسب|الفرق|سعر|متوفر|بتوصلوا|بتوصلو|موجود|احسن|افضل|ارخص|مميزات|رشحلي|بتبيعوا|هل|عايز اعرف|عندك|عندكم|بتقفلوا|بتفتحوا|بتاخدوا|بتعملوا)(?: |$)/.test(s)||/[a-z]{3}/i.test(s);
+}
+async function understand(raw){
+ const fallback="المعلومة دي مش مؤكدة عندي. أقدر أساعدك في الأسعار والأصناف والسلة والتوصيل. ممكن توضح قصدك؟";
+ const explain=msg=>say(msg,"info");
+ if(!cloud||stage in fieldNames||stage==="review"||raw.length>220||/\d{6}|شارع|عماره|شقه|اسمي|عنواني|تليفوني|رقمي/.test(norm(raw)))return explain(fallback);
+ const req=inquiry=new AbortController();
+ const limit=setTimeout(()=>req.abort(),6500);
+ el("#prompt").textContent="براجع سؤالك…";
+ if(running)status("براجع سؤالك… اضغط للإيقاف");
+ try{
+  const r=await fetch("/api/voice/understand",{method:"POST",headers:{"Content-Type":"application/json","X-Shop":"menu"},body:JSON.stringify({q:raw,focus:focusId}),signal:req.signal});
+  if(!r.ok)throw Error();
+  const {intent,a,b,qty}=await r.json();
+  if(req!==inquiry||!dialog.open)return;
+  const ref={CHEAP:"ارخص حاجه ايه",MENU:"ايه المتاح",OFFERS:"العروض",HOURS:"مواعيد العمل",ADDRESS:"عنوان المحل"};
+  if(Object.hasOwn(ref,intent))return answer(ref[intent]);
+  if(intent==="DELIVERY")return explain("التوصيل لـ"+CONFIG.deliveryAreas+" بسعر "+fmt(CONFIG.deliveryFee)+" ومجاني من "+fmt(CONFIG.minOrderForFreeDelivery)+". أي منطقة تانية أو ميعاد وصول محدد محتاج تأكيد من المحل.");
+  if(intent==="TOTAL"||intent==="VIEW")return basket();
+  if(intent==="CHECKOUT"){basket();return}
+  if(intent==="RAW")return explain("المنتجات نيّة ومن غير تتبيل. اختار الصنف اللي تحب تعرف تفاصيله.");
+  const ids=intent==="GRILL"?[13,12,10]:intent==="SOUP"?[2,6]:[a,b];
+  const ps=CONFIG.products.filter(p=>ids.includes(p.id)&&p.available);
+  if(["INFO","COMPARE","GRILL","SOUP"].includes(intent)&&ps.length){
+   const p=ps[0];
+   if(ps.length===1){
+    focusId=p.id;
+    if(stage==="order"||priceOnly){stage="weight";priceOnly=true;pending=[{id:p.id,q:null,mode:"add"}]}
+   }
+   return explain(ps.map(x=>x.name+" · "+fmt(x.price)+" للـ"+x.unit+"\n"+x.desc).join("\n")+(ps.length===1&&qty>0&&qty<=50&&Number.isInteger(qty/p.step)?"\n"+qty+" "+p.unit+" بـ"+fmt(qty*p.price):""));
+  }
+  if(intent==="ORDER"&&stage==="order"&&ps.length===1&&!b&&qty>0&&qty<=50&&Number.isInteger(qty/ps[0].step)){
+   const p=ps[0];
+   const proposal=qty+" "+p.unit+" "+p.name;
+   if(understands(proposal)){
+    draftToCheck=proposal;
+    return say("هو ده اللي تقصده؟ «"+proposal+"» قول أيوه عشان أضيفه أو لا.");
+   }
+  }
+  return explain(fallback);
+ }catch{if(inquiry===req&&dialog.open)explain("مش قادر أراجع السؤال دلوقتي. جرّب صيغة من دليل الكلام أو اختار من المنيو.")}
+ finally{clearTimeout(limit);if(req===inquiry)inquiry=null}
+}
+
 function submit(raw){
+  cancelInquiry();
   raw=raw.trim();
   if(!raw){pause();return;}
   options();
@@ -494,10 +543,19 @@ function submit(raw){
     if(intent==="إنهاء المحادثة")return dismiss();
     if(intent==="المساعدة"){pause();guide.open=true;guide.scrollIntoView({block:"nearest"});return}
     guide.open=false;
-    if(answer(s))return;
-    if(!intent&&/^(?:ايه|ما|هل|ازاي|ليه|فين|متي|امتي|انهي|بتعملوا|بتبيعوا|عندكم|عندك|ممكن اعرف) /.test(s)){
-      return say("أقدر أساعدك في الأصناف والأسعار والتوصيل والطلب. ممكن توضح سؤالك؟","info");
+    if(!s.includes("مجاني")&&/(?:ميعاد|معاد|وقت|موعد|امتي|متي|كام دقيقه|كام ساعه|اد ايه|قد ايه).*(?:الدليفري|ديليفري|اوردر|وصول|تسليم|توصيل)|(?:توصيل|ديليفري|طلبي|اوردري|بيوصل|بيستغرق).*(?:اد ايه|قد ايه|كام ساعه|كام دقيقه|بياخد وقت|امتي|بعد كام)|(?:ه?يوصل|ه?توصل|بتوصلوا|بتوصلو|وصول|التوصيل|الاوردر|الدليفري|الطلب|هيجي|هتجي|هييجي|التسليم|هستلم|هستلمه|استلم).*(?:امتي|ساعه كام|وقت قد|بعد قد|قد ايه|كام دقيقه|كام ساعه|اد ايه|ياخد وقت|هياخد كام|بياخد كام|متاخر)|(?:امتي|متي|ميعاد|موعد|معاد|مده|وقت|زمن|توقيت|كام دقيقه|كام ساعه|بعد قد ايه|بعد اد ايه|الساعه كام).*(?:ه?يوصل|ه?توصل|وصول|التوصيل|الاوردر|الطلب|هيجي|هييجي|استلم|الدليفري|التسليم)|(?:الطلب|الاوردر|اوردرى|اوردري|طلبي) (?:راح فين|فين|وصل لفين)|(?:ه?يوصل|التوصيل|الاوردر) (?:في خلال|خلال|بعد كام)|(?:when|how long).*(?:arrive|delivery|order|deliver)/.test(s))return say("هنرد على حضرتك بميعاد وصول الأوردر على واتساب بعد ما تبعت الطلب.","info");
+    if(/(?:للشوي|للشوايه|اشوي|للشوربه|للشوربا|للشربه|للتحمير|للشوي|للفرن)/.test(s)&&questionLike(s)){
+      const matches=CONFIG.products.filter(p=>p.available&&(/شور|شربه/.test(s)?[2,6]:/فرن|تحمير/.test(s)?[1,2,10]:[13,12,10]).includes(p.id));
+      return say("أرشحلك من المنيو\n"+matches.map(p=>p.name+" · "+fmt(p.price)+" للـ"+p.unit).join("\n"),"info");
     }
+    if(/(?:الفرق بين|الفرق ما بين|ايه الفرق|احسن ولا|انهي افضل|انهي احسن|مقارنه بين)/.test(s)){
+      const compare=CONFIG.products.filter(p=>products.some(([id,re])=>id===p.id&&re.test(clean(s.replace(/ و(?!(?:رك|راك))/g," ")))));
+      if(compare.length>=2)return say(compare.map(p=>p.name+" · "+fmt(p.price)+" للـ"+p.unit+"\n"+p.desc).join("\n"),"info");
+      return understand(raw);
+    }
+    if(/(?:مواعيد العمل|مواعيدكم|بتفتحوا|بتقفلوا|شغالين|فاتحين|بتفتح[و]? الساعه|بتقفل[و]? الساعه|opening hours)/.test(s))return say(CONFIG.workingHours,"info");
+    if(answer(s))return;
+    if(!intent&&(questionLike(s)||/[؟?]/.test(raw)&&stage==="order"&&!understands(s)))return understand(raw);
     if(intent==="عرض السلة"||intent==="إجمالي الحساب")return basket();
     if(intent==="إضافة أصناف"||s==="تمام عايز ازود")return more();
     if(intent==="إتمام الشراء"||(yes&&looking))return proceed();
@@ -611,6 +669,7 @@ function submit(raw){
     resolve();
   }catch(e){
     afterItems=false;
+    if(cloud&&stage==="order"&&!pending.length&&!products.some(([,re])=>re.test(clean(s)))&&!isCommand(s))return understand(raw);
     if(!["weight","product","type"].includes(stage)||!pending.some(a=>a.q===null||typeof a.id!=="number")){pending=[];stage="order";}
     input.value=raw;
     say(e instanceof TypeError?"حاول مرة تانية أو استخدم المنيو.":e.message);
@@ -675,17 +734,18 @@ class CloudTurn {
     let rms=0;for(const x of p)rms+=x*x;
     rms=Math.sqrt(rms/p.length);
     parts.push(p);
-    const voiced=rms>Math.max(.007,Math.min(.04,noise*3));
+    const voiced=rms>Math.max(.004,Math.min(.035,noise*(started?1.8:2.55)));
     if(!started){
      if(!voiced)noise=noise*.9+rms*.1;
-     if(parts.length*dt>.42)parts.shift();
-     hot=voiced?hot+dt:0;
-     if(hot<.075)return;
+     
+     if(parts.length*dt>.55)parts.shift();
+     hot=voiced?hot+dt:Math.max(0,hot-dt*.65);
+     if(hot<.058)return;
      started=true;this.onspeechstart();
     }
     quiet=voiced?0:quiet+dt;if(voiced)talk+=dt;
-    if(quiet>(stage==="address"||stage==="phone"?1.25:.88)){
-     if(talk<.095){started=false;hot=talk=quiet=0;parts=[];return}
+    if(quiet>(stage==="address"||stage==="phone"?1.5:1.05)){
+     if(talk<.065){started=false;hot=talk=quiet=0;parts=[];return}
      this.detach();this.onspeechend();this.send(wav(parts,rate));
     }else if(parts.length*dt>22.8)this.onerror({error:"too-long"});
    };
@@ -845,7 +905,7 @@ el("#sound").onclick=()=>{
   sound=!sound;
   el("#sound").textContent=sound?"الصوت شغّال":"صامت";
   el("#sound").setAttribute("aria-pressed",String(sound));
-  if(!sound){hush();if(!active)resumeAfter()}
+  if(!sound){hush();if(!active&&!inquiry)resumeAfter()}
   else if(!running)say(el("#prompt").textContent);
 };
 el("#manual").onclick=()=>{dismiss();showCart()};
