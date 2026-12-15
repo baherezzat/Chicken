@@ -148,6 +148,8 @@ main{padding:14px 16px 6px}
 #choices:empty{display:none}
 #choices button{min-height:38px;padding:6px 12px;border:1px solid #c7d4c9;font-size:14px;background:#eff6ec;border-radius:20px}
 #heard{font-size:13px;color:#625c53;overflow-wrap:anywhere}
+#skipReply{width:100%;color:var(--green-dark);background:#f4eedc;min-height:44px;margin-top:8px}
+#skipReply[hidden]{display:none}
 #listen{background:var(--red);color:white;width:100%;margin:12px 0 7px;min-height:48px;font-size:16px}
 #listen.on{background:var(--green-dark)}
 #listen.on svg{animation:beat .8s ease-in-out alternate infinite}
@@ -164,6 +166,7 @@ footer{padding:9px 16px 14px;flex-wrap:wrap}footer button{flex:1;font-size:14px;
 <header>${mic}<b id="title">اطلب بصوتك</b><button id="sound" aria-pressed="true">الصوت شغّال</button><button id="close" aria-label="إغلاق المساعد">✕</button></header>
 <main>
 <div id="prompt" role="status"></div><div id="heard"></div>
+<button id="skipReply" hidden type="button">اتكلم دلوقتي</button>
 <button id="listen">${mic}<span>ابدأ المحادثة</span></button>
 <small id="notice">اضغط مرة واحدة. لما تظهر «بسمعك» اتكلم، وبعد كل رد الميكروفون هيفتح تلقائيًا. الصوت مولّد بالذكاء الاصطناعي. المتصفح ممكن يبعث الصوت لخدمة التعرّف على الكلام. تقدر تكتب بدل الصوت.</small>
 <div id="choices"></div><form><input aria-label="اكتب ردك" placeholder="مثلاً كيلو ونص بانيه" autocomplete="off" maxlength="240"><button>تأكيد</button></form>
@@ -191,6 +194,7 @@ function review(){
 }
 const player=new Audio();
 function hush(){
+  el("#skipReply").hidden=true;
   generation++;clearTimeout(playbackTimer);
   player.onplaying=player.onended=player.onerror=player.onpause=null;
   player.pause();
@@ -212,6 +216,7 @@ function playPrompt(message){
     hush();
     resumeAfter();
   };
+  if(running)el("#skipReply").hidden=false;
   if(running)status("المساعد بيرد… اضغط للإيقاف");
   player.onended=player.onerror=finish;
   player.onpause=()=>{if(player.paused&&player.currentTime>0)finish()};
@@ -508,7 +513,7 @@ function beginTurn(){
   }
   let draft="",deadline=Date.now()+16000,heardSpeech=false;
   const startSpeech=()=>{
-    if(!heardSpeech){heardSpeech=true;deadline=Date.now()+(stage==="address"?19000:12500)}
+    if(!heardSpeech){heardSpeech=true;deadline=Date.now()+(stage==="address"?24000:16000)}
   };
   const valid=()=>active===rec&&running&&dialog.open&&!document.hidden;
   function retry(code){
@@ -549,8 +554,8 @@ function beginTurn(){
     status("بسمعك… اضغط للإيقاف");
     watchdog(10000);
   };
-  rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(11000)}};
-  rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");watchdog(1600)}};
+  rec.onspeechstart=()=>{if(valid()){startSpeech();watchdog(stage==="address"?22000:15000)}};
+  rec.onspeechend=()=>{if(valid()){status("براجع كلامك… اضغط للإيقاف");deadline=Date.now()+4900;watchdog(4800)}};
   rec.onresult=e=>{
     if(!valid())return;
     const results=Array.from(e.results);
@@ -559,7 +564,7 @@ function beginTurn(){
     startSpeech();
     el("#heard").textContent=text;
     if(!results.every(r=>r.isFinal)){
-      if(text!==draft){draft=text;watchdog(stage==="address"||stage==="phone"?3200:2200)}
+      if(text!==draft){draft=text;watchdog(stage==="address"||stage==="phone"?4900:3800)}
       return;
     }
     draft="";retries=0;
@@ -578,13 +583,14 @@ function beginTurn(){
     submit(text);
   };
   rec.onerror=e=>retry(e.error);
-  rec.onend=()=>retry("end");
+  rec.onend=()=>{if(valid()){clearTimeout(timer);timer=setTimeout(()=>retry("end"),240)}};
   status("بفتح الميكروفون… اضغط للإيقاف");
   watchdog(5500);
   try{rec.start()}catch{retry("start")}
 }
 listen.hidden=!Recognition;
 if(!Recognition)el("#notice").textContent="الصوت غير مدعوم في المتصفح ده. اكتب طلبك هنا أو استخدم المنيو.";
+el("#skipReply").onclick=()=>{if(running&&!active){hush();clearTimeout(restartTimer);beginTurn()}};
 listen.onclick=()=>{
   if(running)return pause("الاستماع متوقف. تقدر تكمّل من نفس الخطوة.");
   input.blur();hush();running=true;retries=0;
