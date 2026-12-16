@@ -61,25 +61,27 @@ function ownerPage(env){
  return new Response(html,{headers:{...headers,"Content-Type":"text/html; charset=utf-8","Content-Security-Policy":csp,"Cross-Origin-Opener-Policy":"same-origin-allow-popups","Referrer-Policy":"strict-origin-when-cross-origin","X-Content-Type-Options":"nosniff","Set-Cookie":"__Host-shopnonce="+nonce+"; Max-Age=600; Path=/; Secure; HttpOnly; SameSite=Strict"}});
 }
 let googleKeys=[],refreshAt=0;
-const decodePart=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),v=>v.charCodeAt(0));
+const decodePart=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(x.length/4)*4,'=')),v=>v.charCodeAt(0));
 const jsonPart=x=>JSON.parse(new TextDecoder().decode(decodePart(x)));
 async function authorized(token,nonce,client,owners){
  if(typeof token!=="string"||token.length>8192||!nonce)return false;
  const pieces=token.split(".");if(pieces.length!==3)return false;
  const [h,p,s]=pieces,header=jsonPart(h);
  if(header.alg!=="RS256"||typeof header.kid!=="string")return false;
- if(Date.now()>refreshAt){
+ if(Date.now()>refreshAt||!googleKeys.some(k=>k.kid===header.kid)){
   const r=await fetch("https://www.googleapis.com/oauth2/v3/certs",{redirect:"error"});
   if(!r.ok)throw Error("keys");
   googleKeys=(await r.json()).keys;
   refreshAt=Date.now()+1000*Math.min(3600,Number(r.headers.get("cache-control")?.match(/max-age=(\d+)/)?.[1]||300));
  }
  const jwk=googleKeys.find(k=>k.kid===header.kid&&k.kty==="RSA"&&k.use==="sig"&&k.alg==="RS256");
- if(!jwk)return false;
+ if(!jwk)throw Error("key");
  const alg={name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"};
  const key=await crypto.subtle.importKey("jwk",jwk,alg,false,["verify"]);
  if(!await crypto.subtle.verify(alg,key,decodePart(s),new TextEncoder().encode(h+"."+p)))return false;
  const d=jsonPart(p),now=Date.now()/1000;
+ if(d.nonce!==nonce)throw Error("nonce");
+ if(d.iat>now+60||d.iat<=now-650||d.exp<=now)throw Error("time");
  return d.aud===client&&(!d.azp||d.azp===client)&&["accounts.google.com","https://accounts.google.com"].includes(d.iss)&&d.nonce===nonce&&Number.isFinite(d.exp)&&d.exp>now&&Number.isFinite(d.iat)&&d.iat>now-650&&d.iat<now+60&&typeof d.sub==="string"&&!!d.sub&&d.email_verified===true&&typeof d.email==="string"&&owners.includes(d.email.toLowerCase())&&(/@gmail\.com$/i.test(d.email)||!!d.hd);
 }
 
@@ -139,7 +141,13 @@ export class ShopCatalog{
    if(!await db.getAlarm())await db.setAlarm(Date.now()+3600000);
    const body=await req.json().catch(()=>null);
    const nonce=req.headers.get("Cookie")?.match(/(?:^|; *)__Host-shopnonce=([a-f0-9-]{36})(?:;|$)/)?.[1];
-   if(!await authorized(body?.credential,nonce,client,owners).catch(()=>false))return reply({error:"الحساب غير مصرح له أو انتهت صلاحية الدخول. حدّث الصفحة وجرب تاني."},403);
+   if(!nonce)return reply({error:"فعّل ملفات تعريف الارتباط وحدّث الصفحة ثم سجّل الدخول."},403);
+   try{
+    if(!await authorized(body?.credential,nonce,client,owners))return reply({error:"تعذّر تأكيد الحساب. اختار حساب صاحب المحل."},403);
+   }catch(e){
+    const msg={nonce:"افتح لوحة الإدارة في تبويب واحد وحدّث الصفحة.",time:"انتهت صلاحية التحقق. حدّث الصفحة وحاول تاني.",keys:"تعذّر تحميل مفاتيح Google.",key:"مفتاح Google غير متاح حالياً."};
+    return reply({error:msg[e.message]||"تعذّر فحص توقيع Google. حاول تاني بعد شوية."},403);
+   }
    const once="nonce:"+nonce;
    const fresh=await db.transaction(async tx=>{if(await tx.get(once))return false;await tx.put(once,Date.now()+660000);return true});
    if(!fresh)return reply({error:"حدّث الصفحة وسجّل الدخول مرة تانية."},403);
