@@ -635,11 +635,25 @@ function renderContact() {
   tel.textContent = CONFIG.phone;
   tel.href = `tel:${CONFIG.phone}`;
   const wa = $("#contactWhats");
-  wa.textContent = CONFIG.phone;
+  wa.textContent = CONFIG.whatsapp.replace(/^20/, "0");
   wa.href = `https://wa.me/${CONFIG.whatsapp}`;
-  if(navigator.onLine) $("#gmap").src = CONFIG.googleMapsEmbed;
-  $("#fbLink").href = CONFIG.social.facebook;
-  $("#igLink").href = CONFIG.social.instagram;
+  const c=CONFIG.contact||{};
+  const query=encodeURIComponent(c.mapQuery||CONFIG.address);
+  const src="https://www.google.com/maps?q="+query+"&output=embed";
+  if($("#gmap").getAttribute("src")!==src) $("#gmap").src=src;
+  if($("#mapLink"))$("#mapLink").href=c.mapLink||"https://www.google.com/maps/search/?api=1&query="+query;
+  for(const [id,link] of [["#fbLink",CONFIG.social.facebook],["#igLink",CONFIG.social.instagram]]){
+    const el=$(id);
+    el.style.display=link?"":"none";
+    if(link)el.href=link;else el.removeAttribute("href");
+  }
+  $("#footerAddress").textContent=CONFIG.address;
+  const footerPhone=$("#footerPhone")||$(".footer-contact a");
+  footerPhone.textContent=CONFIG.phone;
+  footerPhone.href="tel:"+CONFIG.phone;
+  if($("#footerHours"))$("#footerHours").textContent=CONFIG.workingHours;
+  else $(".footer-contact li:last-child").textContent="🕐 "+CONFIG.workingHours;
+  $$(".wa-order").forEach(a=>a.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("أهلاً، حابب أطلب من "+CONFIG.shopName));
   $("#floatWa").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("أهلاً، حابب أطلب من " + CONFIG.shopName)}`;
   $("#callFloat").href = `tel:${CONFIG.phone}`;
   $("#yearNow").textContent = new Date().getFullYear();
@@ -742,7 +756,8 @@ document.addEventListener("DOMContentLoaded", () => {
   renderOffers();
   renderFeatures();
   renderGallery();
-  renderContact();
+  if(location.protocol==="file:") renderContact();
+  else $$(".wa-order,#callFloat,#floatWa,#contactWhats,#contactPhone,#fbLink,#igLink").forEach(a=>a.removeAttribute("href"));
   setupNav();
   setupModals();
   monitorCatalog();
@@ -757,18 +772,30 @@ function refreshCatalog(){
   if(!d.stamp||!Array.isArray(d.products))throw Error();
   if(menuStamp===d.stamp)return true;
   const was=JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name])),oldFee=CONFIG.deliveryFee,oldLimit=CONFIG.minOrderForFreeDelivery;
+  const oldWhatsApp=CONFIG.whatsapp;
+  const menuChanged=!menuStamp||["products","offers","prep","deliveryFee","minOrderForFreeDelivery"].some(k=>JSON.stringify(CONFIG[k])!==JSON.stringify(d[k]));
   Object.assign(CONFIG,d);
+  if(d.contact){
+    const {phone,whatsapp,address,facebook,instagram}=d.contact;
+    Object.assign(CONFIG,{phone,whatsapp,address,social:{facebook,instagram}});
+  }
+  renderContact();
+  $("#topBarText").textContent="🚚 توصيل لحد باب البيت — "+CONFIG.deliveryAreas;
+  if(!menuChanged){
+    menuStamp=d.stamp;
+    const changed=oldWhatsApp!==CONFIG.whatsapp;
+    window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
+    return !changed;
+  }
   const prep=$("#prepSelect"),method=prep.value;
   prep.replaceChildren(...d.prep.map(t=>new Option(t,t)));if(d.prep.includes(method))prep.value=method;
   cart = validCartRows([...cart, ...pendingCartRows]);
   pendingCartRows = [];
   try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}
   renderProducts();renderFilters();renderOffers();updateCartBadge();
-  $("#contactHours").textContent=d.workingHours;$("#contactAreas").textContent=d.deliveryAreas;
-  $("#topBarText").textContent="🚚 توصيل لحد باب البيت — "+CONFIG.deliveryAreas;
   if($("#cartModal").classList.contains("open"))renderCartItems();
   menuStamp=d.stamp;
-  const changed=was!==JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name]))||oldFee!==d.deliveryFee||oldLimit!==d.minOrderForFreeDelivery||method!==prep.value;
+  const changed=(!!was&&was!=='[]'&&oldWhatsApp!==CONFIG.whatsapp)||was!==JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name]))||oldFee!==d.deliveryFee||oldLimit!==d.minOrderForFreeDelivery||method!==prep.value;
   if(changed&&(cart.length||was!=="[]"))showToast("اتحدّثت بيانات الطلب، راجع السلة.");
   window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
   return !changed;
@@ -776,6 +803,26 @@ function refreshCatalog(){
  return refreshing;
 }
 function monitorCatalog(){
+ let socket,retry,delay=2000,paused=false;
+ function sync(){
+  if(refreshing)refreshing.then(()=>refreshCatalog());
+  else refreshCatalog();
+ }
+ function connect(){
+  if(paused||socket||location.protocol!=="https:"||!window.WebSocket||!navigator.onLine)return;
+  clearTimeout(retry);
+  try{socket=new WebSocket("wss://"+location.host+"/api/catalog")}catch{return}
+  socket.onopen=()=>{delay=2000;sync()};
+  socket.onmessage=event=>{if(Number(event.data)>Number(CONFIG.version||0))sync()};
+  socket.onclose=()=>{
+   socket=null;
+   if(!paused){retry=setTimeout(connect,delay);delay=Math.min(delay*2,60000)}
+  };
+ }
+ window.addEventListener("online",()=>{connect();sync()});
+ window.addEventListener("pagehide",()=>{paused=true;clearTimeout(retry);socket?.close()});
+ window.addEventListener("pageshow",e=>{if(e.persisted){paused=false;connect();sync()}});
+ connect();
  refreshCatalog();
  refreshTimer=setInterval(()=>{if(!document.hidden)refreshCatalog()},45000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCatalog()});
