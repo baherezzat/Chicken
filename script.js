@@ -563,36 +563,40 @@ function renderSummary(subtotal) {
 
 /* ---------- رسالة الواتساب ---------- */
 async function checkoutWhatsApp() {
-  if(!await refreshCatalog()){showToast("راجع الأسعار والاتصال واضغط تاني.");return}
-  if(stopOrder())return;
-  const name = $("#custName").value.trim();
-  const phone = $("#custPhone").value.trim()
-    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
-    .replace(/[\s()\-]/g, "")
-    .replace(/^(?:\+20|0020|20)(?=1\d{9}$)/, "0");
-  const prep = $("#prepSelect").value;
-  const notes = $("#custNotes").value.trim();
-  const method = $("#deliveryMethod").value;
-  const address = $("#custAddress").value.trim();
+  if (checkoutWhatsApp.busy) return;
+  checkoutWhatsApp.busy = true;
+  const checkoutButton = $("#checkoutBtn");
+  if (checkoutButton) checkoutButton.disabled = true;
+  try {
+    if(!await refreshCatalog()){showToast("راجع الأسعار والاتصال واضغط تاني.");return}
+    if(stopOrder())return;
+    const name = $("#custName").value.trim();
+    const phone = $("#custPhone").value.trim()
+      .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+      .replace(/[\s()\-]/g, "")
+      .replace(/^(?:\+20|0020|20)(?=1\d{9}$)/, "0");
+    const prep = $("#prepSelect").value;
+    const notes = $("#custNotes").value.trim();
+    const method = $("#deliveryMethod").value;
+    const address = $("#custAddress").value.trim();
 
-  if (!name)  { orderError("custName","من فضلك اكتب اسمك"); return; }
-  if (!phone) { orderError("custPhone","من فضلك اكتب رقم الموبايل"); return; }
-  if (!/^01[0125]\d{8}$/.test(phone)) { orderError("custPhone","راجع رقم الموبايل المصري، مثال 01xxxxxxxxx"); return; }
-  if (method === "توصيل" && !address) { orderError("custAddress","من فضلك اكتب عنوان التوصيل"); return; }
-  if (!cart.length) { showToast("🛒 السلة فاضية"); return; }
+    if (!name) { orderError("custName","من فضلك اكتب اسمك"); return; }
+    if (!phone) { orderError("custPhone","من فضلك اكتب رقم الموبايل"); return; }
+    if (!/^01[0125]\d{8}$/.test(phone)) { orderError("custPhone","راجع رقم الموبايل المصري، مثال 01xxxxxxxxx"); return; }
+    if (method === "توصيل" && !address) { orderError("custAddress","من فضلك اكتب عنوان التوصيل"); return; }
+    if (!cart.length) { showToast("🛒 السلة فاضية"); return; }
 
-  const subtotal = cartSubtotal();
-  const isDelivery = ($("#deliveryMethod")?.value || "توصيل") === "توصيل";
-  const freeDel = subtotal >= CONFIG.minOrderForFreeDelivery;
-  const delivery = (!isDelivery || freeDel) ? 0 : CONFIG.deliveryFee;
-  const total = subtotal + delivery;
+    const subtotal = cartSubtotal();
+    const isDelivery = method === "توصيل";
+    const freeDel = subtotal >= CONFIG.minOrderForFreeDelivery;
+    const delivery = (!isDelivery || freeDel) ? 0 : CONFIG.deliveryFee;
+    const total = subtotal + delivery;
+    const lines = cart.map((i, n) => {
+      const p = getProduct(i.id);
+      return `${n + 1}) ${p.name} — ${i.qty} ${p.unit} × ${fmt(p.price)} = ${fmt(p.price * i.qty)}`;
+    }).join("\n");
 
-  const lines = cart.map((i, n) => {
-    const p = getProduct(i.id);
-    return `${n + 1}) ${p.name} — ${i.qty} ${p.unit} × ${fmt(p.price)} = ${fmt(p.price * i.qty)}`;
-  }).join("\n");
-
-  const msg =
+    const msg =
 `🛒 طلب جديد من موقع ${CONFIG.shopName}
 
 📦 المنتجات:
@@ -611,26 +615,30 @@ ${notes ? `📝 ملاحظات: ${notes}` : ""}
 
 ⏰ موعد الطلب: ${new Date().toLocaleString("ar-EG")}`;
 
-  const requestId = (crypto.randomUUID ? crypto.randomUUID() : "ord-" + Date.now() + "-" + Math.random().toString(36).slice(2));
-  let orderResult;
-  try {
-    const saved = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        requestId, name, phone, address: method === "توصيل" ? address : "",
-        method, prep, notes,
-        items: cart.map(i => ({ id: i.id, qty: i.qty }))
-      })
-    });
-    orderResult = await saved.json();
-    if (!saved.ok || !orderResult.orderId) throw new Error(orderResult.error || "تعذر تسجيل الطلب");
-  } catch (error) {
-    showToast("تعذر تسجيل الطلب. راجع اتصال الإنترنت وحاول مرة أخرى.");
-    return;
+    const requestId = crypto.randomUUID ? crypto.randomUUID() : "ord-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+    let orderResult;
+    try {
+      const saved = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          requestId, name, phone, address: method === "توصيل" ? address : "",
+          method, prep, notes,
+          items: cart.map(i => ({ id: i.id, qty: i.qty }))
+        })
+      });
+      orderResult = await saved.json();
+      if (!saved.ok || !orderResult.orderId) throw new Error(orderResult.error || "تعذر تسجيل الطلب");
+    } catch (error) {
+      showToast("تعذر تسجيل الطلب. لم يتم فتح واتساب حتى لا يضيع الطلب. حاول مرة أخرى.");
+      return;
+    }
+    const confirmedMsg = msg + "\n\n🧾 رقم الطلب: " + orderResult.orderId;
+    location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(confirmedMsg));
+  } finally {
+    checkoutWhatsApp.busy = false;
+    if (checkoutButton) checkoutButton.disabled = false;
   }
-  const confirmedMsg = msg + "\n\n🧾 رقم الطلب: " + orderResult.orderId;
-  location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(confirmedMsg));
 }
 
 /* ---------- العروض ---------- */
