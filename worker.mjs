@@ -224,6 +224,7 @@ export class ShopCatalog{
    if(req.headers.get("Origin")!==new URL(req.url).origin||!/^application\/json/.test(req.headers.get("Content-Type")||""))return reply({},403);
    const ip=req.headers.get("CF-Connecting-IP")||"unknown";
    const bucket=Math.floor(Date.now()/60000),rateKey="order-rate:"+bucket+":"+await hash(ip).then(x=>x.slice(0,16));
+   if(!await db.getAlarm())await db.setAlarm(Date.now()+60000);
    const allowed=await db.transaction(async tx=>{const n=await tx.get(rateKey)||0;if(n>=8)return false;await tx.put(rateKey,n+1);return true});
    if(!allowed)return reply({error:"محاولات كثيرة. حاول بعد دقيقة."},429);
    const input=await req.json().catch(()=>null);
@@ -362,9 +363,16 @@ export class ShopCatalog{
  webSocketClose(ws){try{ws.close(1000)}catch{}}
  webSocketError(ws){try{ws.close(1011)}catch{}}
  async alarm(){
-  const t=Date.now(),keys=[];
-  for(const [k,v] of await this.db.list({start:"nonce:"}))if(((k.startsWith("s:")||k.startsWith("nonce:"))&&v<=t)||(k.startsWith("tries:")&&Number(k.split(":")[1])<Math.floor(t/600000)))keys.push(k);
+  const t=Date.now(),keys=[],minuteCutoff=Math.floor(t/60000)-2,tryCutoff=Math.floor(t/600000);
+  for(const prefix of ["s:","nonce:","tries:","order-rate:"]){
+   for(const [k,v] of await this.db.list({prefix})){
+    if((prefix==="s:"||prefix==="nonce:")&&v<=t)keys.push(k);
+    else if(prefix==="tries:"&&Number(k.split(":")[1])<tryCutoff)keys.push(k);
+    else if(prefix==="order-rate:"&&Number(k.split(":")[1])<minuteCutoff)keys.push(k);
+   }
+  }
   while(keys.length)await this.db.delete(keys.splice(0,100));
-  if((await this.db.list({prefix:"s:",limit:1})).size||(await this.db.list({prefix:"tries:",limit:1})).size)await this.db.setAlarm(t+3600000);
+  const active=await Promise.all(["s:","nonce:","tries:","order-rate:"].map(async prefix=>(await this.db.list({prefix,limit:1})).size>0));
+  if(active.some(Boolean))await this.db.setAlarm(t+60000);
  }
 }
