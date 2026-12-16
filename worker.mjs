@@ -257,6 +257,7 @@ export class ShopCatalog{
     orderId="BV-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String(seq).padStart(4,"0");
     const order={orderId,createdAt:new Date().toISOString(),name:input.name.trim(),phone:input.phone,address:input.address.trim(),method:input.method,prep:input.prep,notes:input.notes,items,subtotal,delivery,total:subtotal+delivery,status:"pending"};
     await tx.put("order:"+orderId,order);await tx.put(orderKey,{orderId});await tx.put("order-seq",seq);
+    await tx.put("print-pending:"+orderId,orderId);
     await tx.put("order-index:"+String(Date.now()).padStart(13,"0")+":"+orderId,orderId);
    });
    const saved=await db.get(orderKey);
@@ -265,8 +266,14 @@ export class ShopCatalog{
   if(path==="/api/print/next"&&req.method==="GET"){
    const token=this.env.PRINTER_TOKEN;
    if(!token||req.headers.get("Authorization")!=="Bearer "+token)return reply({},401);
-   const all=await db.list({prefix:"order:",limit:100});
-   const orders=Array.from(all.values()).filter(o=>o.status==="pending").sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(0,5);
+   const pending=await db.list({prefix:"print-pending:",limit:5});
+   const orders=[];
+   for(const orderId of pending.values()){
+    const order=await db.get("order:"+orderId);
+    if(order&&order.status==="pending")orders.push(order);
+    else await db.delete("print-pending:"+orderId);
+   }
+   orders.sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
    return reply({orders});
   }
   if(path==="/api/print/ack"&&req.method==="POST"){
@@ -276,7 +283,7 @@ export class ShopCatalog{
    if(!Array.isArray(body?.orderIds)||!body.orderIds.length||body.orderIds.length>5)return reply({},400);
    for(const id of body.orderIds){
     if(typeof id!=="string"||!/^BV-\d{8}-\d{4}$/.test(id))continue;
-    const key="order:"+id,order=await db.get(key);if(order&&order.status==="pending"){order.status="printed";order.printedAt=new Date().toISOString();await db.put(key,order)}
+    const key="order:"+id,order=await db.get(key);if(order&&order.status==="pending"){order.status="printed";order.printedAt=new Date().toISOString();await db.put(key,order);await db.delete("print-pending:"+id)}
    }
    return reply({ok:true});
   }
