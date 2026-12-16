@@ -636,6 +636,7 @@ async function submit(raw){
       }
       const msg="طلب جديد من "+CONFIG.shopName+"\n"+review()+"\nطريقة الاستلام: "+byId("deliveryMethod").value;
       dismiss();
+      if(CONFIG.site?.orderOpen===false||CONFIG.site?.voice===false)return stop();
       window.location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
       return;
     }
@@ -1099,7 +1100,7 @@ launch.onclick=()=>{
   dialog.showModal();
   if(inCart()&&cart.length)basket();
   else {
-    say("أهلًا بيك في طيور البنفسج. تحب تطلب إيه النهارده؟");
+    say("أهلًا بيك في "+CONFIG.shopName+". تحب تطلب إيه النهارده؟");
     el("#heard").textContent="جرّب «كيلو ونص بانيه» أو «افتح السلة».";
   }
 };
@@ -1124,8 +1125,10 @@ window.visualViewport?.addEventListener("resize",position);
 modal.querySelector(".cart-panel").addEventListener("animationend",position);
 new ResizeObserver(position).observe(modal.querySelector(".cart-head"));
 const aliases=products.slice();
+const originalNames=new Map(CONFIG.products.map(x=>[x.id,x.name]));
 window.addEventListener("shopchange",e=>{
- const custom=CONFIG.products.filter(p=>p.id>15).map(p=>[p.id,clean(norm(p.name))]).filter(x=>x[1]).sort((a,b)=>b[1].length-a[1].length).map(([id,n])=>[id,new RegExp("(?:^| )(?:ال)?"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= |$)")]);
+ if(dialog.open&&(CONFIG.site?.voice===false||CONFIG.site?.orderOpen===false))stop();
+ const custom=CONFIG.products.filter(p=>originalNames.get(p.id)!==p.name).map(p=>[p.id,clean(norm(p.name))]).filter(x=>x[1]).sort((a,b)=>b[1].length-a[1].length).map(([id,n])=>[id,new RegExp("(?:^| )(?:ال)?"+n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"(?= |$)")]);
  products.splice(0,products.length,...custom,...aliases);
  if(dialog.open&&e.detail.changed){pause();checkout();el("#heard").textContent="الأسعار أو الاختيارات اتغيّرت. راجع السلة."}
 });

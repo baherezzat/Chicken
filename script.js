@@ -35,19 +35,91 @@ const heroSlides = [
 
 let slideIndex = 0, slideTimer = null;
 
+
+const previewMode=window.parent!==window&&location.hash==="#shop-preview";
+const textSafe=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+function stopOrder(){
+ if(previewMode||CONFIG.site?.orderOpen===false){
+  showToast(previewMode?"المعاينة فقط":CONFIG.site.closedMessage);return true
+ }
+ return false
+}
+let lastDesign="",firstHeadings;
+function applyDesign(d){
+ const site=d.site;if(!site)return;
+ const name=site.name,expand=t=>t.replaceAll("{المحل}",()=>name).replaceAll("{المناطق}",()=>d.deliveryAreas);
+ const set=(selector,value)=>{const node=$(selector);if(node)node.textContent=expand(value)};
+ const designKey=JSON.stringify([site,d.categories,d.products.map(p=>[p.cat,p.img]),d.deliveryAreas]);
+ if(lastDesign===designKey)return;
+ lastDesign=designKey;
+ Object.assign(CONFIG,{shopName:name,shopSlogan:site.slogan,logo:site.logo,features:site.features,gallery:site.gallery});
+ buildHeader();
+ document.title=expand(site.pageTitle);
+ $('meta[name="description"]').content=expand(site.pageDescription);
+ $('meta[property="og:title"]').content=document.title;
+ $('meta[property="og:image"]').content=new URL(site.slides[0].img,location.origin).href;
+ $('link[rel=icon]').href=site.logo;
+ for(const [key,color] of Object.entries({red:site.red,green:site.green,"green-dark":site.dark,cream:site.cream}))document.documentElement.style.setProperty("--"+key,color);
+ const rule=$("#storeRules")||document.head.appendChild(document.createElement("style"));rule.id="storeRules";
+ rule.textContent='body section[data-off],body li[data-off],body [data-shop-hide]{display:none!important} .block-text,.about-text p,.feature-card,.slide-content,.section-title,.section-sub,.footer-grid,.contact-item,.brand-name{overflow-wrap:anywhere}.brand-name{white-space:normal}.brand{min-width:0} .brand-name,.brand-slogan{max-width:100%} @media(max-width:768px),(max-height:500px) and (pointer:coarse) and (max-width:980px){body section[data-mobile-off],body li[data-mobile-off]{display:none!important}body section#cats[data-mobile-on]:not([data-off]),body section#gallery[data-mobile-on]:not([data-off]),body li[data-mobile-on]:has(a[href="#gallery"]),body li[data-mobile-on] a[href="#gallery"]{display:block!important}}';
+
+ if(!firstHeadings)firstHeadings=new Map(site.sections.map(x=>[x.id,$("#"+x.id+" h2")?.cloneNode(true)]));
+
+ const fragment=document.createDocumentFragment();
+ for(const x of site.sections){
+  const sec=$("#"+x.id);if(!sec)continue;
+  fragment.append(sec);
+  sec.toggleAttribute("data-off",!x.visible);
+  sec.toggleAttribute("data-mobile-off",!x.mobile);
+  sec.toggleAttribute("data-mobile-on",x.mobile);
+  const heading=$("h2",sec),original=firstHeadings.get(x.id);
+  if(heading&&original){
+   const copy=original.cloneNode(true);
+   if(expand(x.title)===original.textContent.replace("طيور البنفسج",name)){
+    if(x.id==="why")$("span",copy).textContent=name;
+   }else copy.textContent=expand(x.title);
+   heading.replaceWith(copy)
+  }
+  if(x.id!=="offers")set("#"+x.id+" .section-sub",x.subtitle);
+  for(const bar of [$("#navLinks"),$(".footer-links")]){
+   const link=$('a[href="#'+x.id+'"]',bar);
+   if(!link)continue;
+   const li=link.closest("li");bar.append(li);
+   li.toggleAttribute("data-off",!x.visible||!x.nav);
+   li.toggleAttribute("data-mobile-off",!x.mobile);
+   li.toggleAttribute("data-mobile-on",x.mobile&&x.visible&&!!x.nav);
+   link.textContent=x.nav;
+  }
+ }
+ $("header").after(fragment);
+ heroSlides.splice(0,heroSlides.length,...site.slides);
+ slideIndex=0;renderHero();renderFeatures();renderGallery();renderCategories();
+ set(".about-text p",site.about1);set(".about-text p+p",site.about2);
+ $(".about-img img").src=site.aboutImg;$(".about-img img").alt=name;
+ $(".about-points").replaceChildren(...site.points.split("\n").filter(Boolean).map(t=>{const li=document.createElement("li");li.textContent=expand(t);return li}));
+ set(".footer-brand b",name);set(".footer-brand+p",site.footer);set("footer .footer-title",site.footerTitle);
+ $(".footer-brand img").src=site.logo;$(".footer-brand img").alt=name;
+ $(".copyright").lastChild.textContent=" "+name+" — "+site.copyright;
+ set("#mobileOrder span",site.orderOpen?site.order:"الطلبات متوقفة");set(".desktop-order",site.orderOpen?site.order:"الطلبات متوقفة");
+ set(".wa-order","💬 "+site.waLabel);set("#cartModal h3",site.cartTitle);
+ for(const [selector,visible] of [["#callFloat",site.showPhone],["#floatWa",site.showWhats&&site.orderOpen],[".wa-order",site.orderOpen],["#voice-order",site.voice&&site.orderOpen&&!previewMode]]){
+  $(selector)?.toggleAttribute("data-shop-hide",!visible);
+ }
+}
+
 function renderHero() {
   const wrap = $("#heroSlides");
   wrap.innerHTML = heroSlides.map((s, i) => `
     <div class="slide ${i === 0 ? "active" : ""}">
-      <div class="slide-bg"><img src="${s.img}" alt="${s.title}" ${i === 0 ? "" : 'loading="lazy"'}></div>
+      <div class="slide-bg"><img src="${s.img}" alt="${textSafe(s.title)}" ${i === 0 ? "" : 'loading="lazy"'}></div>
       <div class="container">
         <div class="slide-content">
-          <span class="slide-kicker">${s.kicker}</span>
-          <h1 class="slide-title">${s.title}</h1>
-          <p class="slide-desc">${s.desc}</p>
+          <span class="slide-kicker">${textSafe(s.kicker)}</span>
+          <h1 class="slide-title">${textSafe(s.title)}</h1>
+          <p class="slide-desc">${textSafe(s.desc)}</p>
           <div class="slide-cta">
-            <a href="#products" class="btn btn-red">🛒 اطلب الآن</a>
-            <a href="#products" class="btn btn-outline" style="border-color:#fff;color:#fff">تصفح منتجاتنا</a>
+            <a href="#products" class="btn btn-red">🛒 ${textSafe(CONFIG.site?.order||"اطلب الآن")}</a>
+            <a href="#products" class="btn btn-outline" style="border-color:#fff;color:#fff">${textSafe(CONFIG.site?.browse||"تصفح منتجاتنا")}</a>
           </div>
         </div>
       </div>
@@ -57,10 +129,10 @@ const dots = $("#heroDots");
   dots.innerHTML = heroSlides.map((_, i) =>
     `<button data-slide="${i}" class="${i === 0 ? "active" : ""}" aria-label="شريحة ${i + 1}"></button>`).join("");
 
-  dots.addEventListener("click", e => {
+  dots.onclick=e=>{
     const b = e.target.closest("button[data-slide]");
     if (b) goSlide(+b.dataset.slide);
-  });
+  };
   startAutoSlide();
 }
 
@@ -73,30 +145,30 @@ function goSlide(i) {
 
 function startAutoSlide() {
   clearInterval(slideTimer);
-  slideTimer = setInterval(() => goSlide((slideIndex + 1) % heroSlides.length), 5500);
+  slideTimer = setInterval(() => goSlide((slideIndex + 1) % heroSlides.length), (CONFIG.site?.speed||5.5)*1000);
 }
 
 /* ---------- الأقسام ---------- */
 function renderCategories() {
   const grid = $("#catsGrid");
-  grid.innerHTML = CONFIG.categories.map(c => {
+  grid.innerHTML = CONFIG.categories.filter(c=>CONFIG.products.some(p=>p.cat===c.id)).map(c => {
     // صورة القسم = صورة أول منتج فيه
     const p = CONFIG.products.find(p => p.cat === c.id);
     return `
     <button class="cat-card" data-cat="${c.id}">
-      <img src="${c.id === "cuts" ? "images/cuts.webp" : p ? p.img : "images/logo.svg"}" alt="${c.name}" loading="lazy">
+      <img src="${c.img || (c.id === "cuts" ? "images/cuts.webp" : p ? p.img : CONFIG.logo)}" alt="${c.name}" loading="lazy">
       <div class="cat-card-body">
         <h3>${c.name}</h3><span>←</span>
       </div>
     </button>`;
   }).join("");
 
-  grid.addEventListener("click", e => {
+  grid.onclick=e=>{
     const card = e.target.closest(".cat-card");
     if (!card) return;
     setFilter(card.dataset.cat);
 
-  });
+  };
 }
 
 /* ---------- المنتجات والفلاتر ---------- */
@@ -113,10 +185,9 @@ function renderFilters() {
   const grid = $("#productsGrid");
   const header = $("header");
   const categories = CONFIG.categories.filter(c => CONFIG.products.some(p => p.cat === c.id));
-  categories.sort((a,b) => Number(b.id === "white") - Number(a.id === "white"));
   box.setAttribute("role","group");
   box.setAttribute("aria-label","أقسام المنتجات");
-  box.innerHTML = [{id:"all",name:"كل المنتجات"}, ...categories].map(c =>
+  box.innerHTML = [{id:"all",name:textSafe(CONFIG.site?.allLabel||"كل المنتجات")}, ...categories].map(c =>
     `<button class="filter-btn" data-filter="${c.id}">${c.name}</button>`).join("");
   grid.classList.add("by-category");
   productGroups = categories.map(c => {
@@ -220,7 +291,7 @@ function renderProducts() {
           <button class="btn btn-red add-cart" ${!p.available ? "disabled" : ""}><svg class="add-icon" viewBox="0 0 32 32" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M2 4h4l3.6 16a2.5 2.5 0 0 0 2.5 2h12.4M7.3 9H29l-3.2 9H9.2"/>
               <g fill="currentColor" stroke="none"><circle cx="12" cy="27" r="2.35"/><circle cx="24" cy="27" r="2.35"/></g>
-            </svg><span>أضف للسلة</span></button>
+            </svg><span>${textSafe(CONFIG.site?.addLabel||"أضف للسلة")}</span></button>
         </div>
       </div>
     </article>`).join("");
@@ -287,12 +358,12 @@ function syncMenuItem(id) {
   const item = cart.find(i => i.id === id);
   $(".qty-input", card).value = item?.qty ?? p.step;
   const action = $(".add-cart", card);
-  $("span", action).textContent = item ? "عرض السلة" : "أضف للسلة";
+  $("span", action).textContent = item ? (CONFIG.site?.viewLabel||"عرض السلة") : (CONFIG.site?.addLabel||"أضف للسلة");
   action.classList.toggle("in-cart", !!item);
 }
 
 function saveCart(id) {
-  try { localStorage.setItem(CART_KEY, JSON.stringify([...cart, ...pendingCartRows])); } catch {}
+  try { if(!previewMode)localStorage.setItem(CART_KEY, JSON.stringify([...cart, ...pendingCartRows])); } catch {}
   updateCartBadge();
   syncMenuItem(id);
 }
@@ -306,6 +377,7 @@ function updateCartBadge() {
 }
 
 function addToCart(id, qty) {
+  if(stopOrder())return;
   const p = getProduct(id);
   if (!p?.available || typeof qty !== "number" || qty <= 0 || !Number.isSafeInteger(qty / p.step)) return;
   const found = cart.find(i => i.id === id);
@@ -447,7 +519,7 @@ function renderCartItems() {
     renderSummary(0);
     return;
   }
-  $("#checkoutBtn").disabled = false;
+  $("#checkoutBtn").disabled = CONFIG.site?.orderOpen===false;
   box.innerHTML = cart.map(i => {
     const p = getProduct(i.id);
     return `
@@ -486,12 +558,13 @@ function renderSummary(subtotal) {
     <div class="summary-row"><span>إجمالي المنتجات</span><span>${fmt(subtotal)}</span></div>
     <div class="summary-row"><span>التوصيل ${freeDel ? "(مجاني 🎉)" : ""}</span><span>${delivery ? fmt(delivery) : "مجاني"}</span></div>
     <div class="summary-row total"><span>الإجمالي</span><span>${fmt(total)}</span></div>`;
-  $("#checkoutBtn").textContent = `إتمام الطلب عبر واتساب 💬 — ${fmt(total)}`;
+  $("#checkoutBtn").textContent = CONFIG.site?.orderOpen===false ? CONFIG.site.closedMessage : `${CONFIG.site?.checkout||"إتمام الطلب عبر واتساب 💬"} — ${fmt(total)}`;
 }
 
 /* ---------- رسالة الواتساب ---------- */
 async function checkoutWhatsApp() {
   if(!await refreshCatalog()){showToast("راجع الأسعار والاتصال واضغط تاني.");return}
+  if(stopOrder())return;
   const name = $("#custName").value.trim();
   const phone = $("#custPhone").value.trim()
     .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
@@ -548,6 +621,7 @@ function renderOffers() {
  $("#countdown").hidden=true;
  $("#countdown").style.display="none";
  $("#offers .section-sub").textContent=CONFIG.offers.length?"اختار العرض المناسب ليك":"مفيش عروض حالياً. شوف منتجاتنا الطازة.";
+  if(CONFIG.site)$("#offers .section-sub").textContent=CONFIG.offers.length?CONFIG.site.sections.find(x=>x.id==="offers").subtitle:CONFIG.site.emptyOffers;
   const grid = $("#offersGrid");
   grid.innerHTML = CONFIG.offers.map(o => `
     <div class="offer-card">
@@ -559,7 +633,7 @@ function renderOffers() {
         <p>${o.desc}</p>
         <div class="offer-price-row">
           <div><span class="offer-price">${fmt(o.price)}</span><span class="offer-old">${o.oldPrice?fmt(o.oldPrice):""}</span></div>
-          <button class="btn btn-wa offer-wa" data-offer="${o.id}" data-title="${o.title}" data-price="${o.price}">اطلب العرض 💬</button>
+          <button class="btn btn-wa offer-wa" data-offer="${o.id}" data-title="${o.title}" data-price="${o.price}">${textSafe(CONFIG.site?.offerButton||"اطلب العرض 💬")}</button>
         </div>
       </div>
     </div>`).join("");
@@ -568,6 +642,7 @@ function renderOffers() {
     const b = e.target.closest(".offer-wa");
     if (!b) return;
     if(!await refreshCatalog()||!CONFIG.offers.some(o=>o.id===Number(b.dataset.offer)&&o.price===Number(b.dataset.price)&&o.title===b.dataset.title)){showToast("راجع العرض الحالي واتصالك بالإنترنت.");return}
+    if(stopOrder())return;
     const msg = `أهلاً ${CONFIG.shopName} 👋\nحابب أطلب: 🔥 ${b.dataset.title} — ${fmt(b.dataset.price)}`;
     location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
   };
@@ -601,9 +676,9 @@ function startCountdown() {
 function renderFeatures() {
   $("#featuresGrid").innerHTML = CONFIG.features.map(f => `
     <div class="feature-card">
-      <div class="feature-icon">${f.icon}</div>
-      <h3>${f.title}</h3>
-      <p>${f.desc}</p>
+      <div class="feature-icon">${textSafe(f.icon)}</div>
+      <h3>${textSafe(f.title)}</h3>
+      <p>${textSafe(f.desc)}</p>
     </div>`).join("");
 }
 
@@ -612,18 +687,18 @@ function renderGallery() {
   const grid = $("#galleryGrid");
   grid.innerHTML = CONFIG.gallery.map((g, i) => `
     <figure class="gallery-item" data-idx="${i}">
-      <img src="${g.img}" alt="${g.caption}" loading="lazy">
-      <figcaption>${g.caption}</figcaption>
+      <img src="${g.img}" alt="${textSafe(g.caption)}" loading="lazy">
+      <figcaption>${textSafe(g.caption)}</figcaption>
     </figure>`).join("");
 
-  grid.addEventListener("click", e => {
+  grid.onclick=e=>{
     const item = e.target.closest(".gallery-item");
     if (!item) return;
     const g = CONFIG.gallery[+item.dataset.idx];
     $("#lightboxImg").src = g.img;
     $("#lightboxCaption").textContent = g.caption;
     $("#lightbox").classList.add("open");
-  });
+  };
 }
 
 /* ---------- تواصل معنا ---------- */
@@ -696,10 +771,10 @@ function setupNav() {
   mobile.addEventListener("change", () => showMenu(false));
 
   // تفعيل اللينك النشط أثناء السكرول
-  const secs = $$("section[id]");
+
   window.addEventListener("scroll", () => {
     let current = "";
-    secs.forEach(s => { if (s.getClientRects().length && scrollY >= s.offsetTop - 140) current = s.id; });
+    $$("section[id]").forEach(s => { if (s.getClientRects().length && scrollY >= s.offsetTop - 140) current = s.id; });
     $$(".nav-links a").forEach(a =>
       a.classList.toggle("active", a.getAttribute("href") === `#${current}`));
   }, { passive: true });
@@ -713,6 +788,7 @@ function setupModals() {
   desktopOrder.textContent = $("#mobileOrder span").textContent;
   $(".nav-actions .cart-btn").after(desktopOrder);
   function startOrder() {
+    if(stopOrder())return;
     if (cart.length) return openCart();
     $("#products").scrollIntoView({block: "start"});
   }
@@ -745,6 +821,7 @@ function setupModals() {
 
 /* ---------- تشغيل ---------- */
 document.addEventListener("DOMContentLoaded", () => {
+  if(previewMode)cart=[];
   pendingCartRows = cart.filter(i => !getProduct(i.id));
   cart = validCartRows(cart);
   buildHeader();
@@ -766,43 +843,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
 let menuStamp="",refreshing=null,refreshTimer;
 function refreshCatalog(){
+ if(previewMode)return Promise.resolve(false);
  if(refreshing)return refreshing;
  const ac=new AbortController(),timeout=setTimeout(()=>ac.abort(),6500);
  refreshing=fetch("/api/catalog",{cache:"no-store",signal:ac.signal}).then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{
-  if(!d.stamp||!Array.isArray(d.products))throw Error();
-  if(menuStamp===d.stamp)return true;
-  const was=JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name])),oldFee=CONFIG.deliveryFee,oldLimit=CONFIG.minOrderForFreeDelivery;
-  const oldWhatsApp=CONFIG.whatsapp;
-  const menuChanged=!menuStamp||["products","offers","prep","deliveryFee","minOrderForFreeDelivery"].some(k=>JSON.stringify(CONFIG[k])!==JSON.stringify(d[k]));
-  Object.assign(CONFIG,d);
-  if(d.contact){
-    const {phone,whatsapp,address,facebook,instagram}=d.contact;
-    Object.assign(CONFIG,{phone,whatsapp,address,social:{facebook,instagram}});
-  }
-  renderContact();
-  $("#topBarText").textContent="🚚 توصيل لحد باب البيت — "+CONFIG.deliveryAreas;
-  if(!menuChanged){
-    menuStamp=d.stamp;
-    const changed=oldWhatsApp!==CONFIG.whatsapp;
-    window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
-    return !changed;
-  }
-  const prep=$("#prepSelect"),method=prep.value;
-  prep.replaceChildren(...d.prep.map(t=>new Option(t,t)));if(d.prep.includes(method))prep.value=method;
-  cart = validCartRows([...cart, ...pendingCartRows]);
-  pendingCartRows = [];
-  try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}
-  renderProducts();renderFilters();renderOffers();updateCartBadge();
-  if($("#cartModal").classList.contains("open"))renderCartItems();
-  menuStamp=d.stamp;
-  const changed=(!!was&&was!=='[]'&&oldWhatsApp!==CONFIG.whatsapp)||was!==JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name]))||oldFee!==d.deliveryFee||oldLimit!==d.minOrderForFreeDelivery||method!==prep.value;
-  if(changed&&(cart.length||was!=="[]"))showToast("اتحدّثت بيانات الطلب، راجع السلة.");
-  window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
-  return !changed;
+  return applyCatalog(d);
  }).catch(()=>false).finally(()=>{clearTimeout(timeout);refreshing=null});
  return refreshing;
 }
 function monitorCatalog(){
+ if(previewMode){
+  document.addEventListener("click",e=>{if(e.target.closest("a")&&!e.target.closest('a[href^="#"]'))e.preventDefault()},true);
+  window.addEventListener("message",e=>{
+   if(e.origin!==location.origin||e.source!==parent||e.data?.type!=="owner-preview")return;
+   applyCatalog(e.data.catalog);
+  });
+  return
+ }
  let socket,retry,delay=2000,paused=false;
  function sync(){
   if(refreshing)refreshing.then(()=>refreshCatalog());
@@ -826,4 +883,41 @@ function monitorCatalog(){
  refreshCatalog();
  refreshTimer=setInterval(()=>{if(!document.hidden)refreshCatalog()},45000);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshCatalog()});
+}
+
+function applyCatalog(d){
+  if(!d.stamp||!Array.isArray(d.products))throw Error();
+  if(menuStamp===d.stamp)return true;
+  const was=JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name])),oldFee=CONFIG.deliveryFee,oldLimit=CONFIG.minOrderForFreeDelivery;
+  const oldWhatsApp=CONFIG.whatsapp;
+  const menuChanged=!menuStamp||["products","offers","prep","deliveryFee","minOrderForFreeDelivery","categories","site"].some(k=>JSON.stringify(CONFIG[k])!==JSON.stringify(d[k]));
+  Object.assign(CONFIG,d);
+  if(d.contact){
+    const {phone,whatsapp,address,facebook,instagram}=d.contact;
+    Object.assign(CONFIG,{phone,whatsapp,address,social:{facebook,instagram}});
+  }
+  applyDesign(d);
+  renderContact();
+  $("#topBarText").textContent=d.site?(d.site.orderOpen?d.site.banner.replaceAll("{المناطق}",()=>d.deliveryAreas).replaceAll("{المحل}",()=>d.site.name):d.site.closedMessage):"🚚 توصيل لحد باب البيت — "+CONFIG.deliveryAreas;
+  if(previewMode||d.site?.orderOpen===false){
+    for(const a of $$(".wa-order,#floatWa")) a.removeAttribute("href");
+  }
+  if(!menuChanged){
+    menuStamp=d.stamp;
+    const changed=oldWhatsApp!==CONFIG.whatsapp;
+    window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
+    return !changed;
+  }
+  const prep=$("#prepSelect"),method=prep.value;
+  prep.replaceChildren(...d.prep.map(t=>new Option(t,t)));if(d.prep.includes(method))prep.value=method;
+  cart = validCartRows([...cart, ...pendingCartRows]);
+  pendingCartRows = [];
+  try{if(!previewMode)localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}
+  renderProducts();renderFilters();renderOffers();updateCartBadge();
+  if($("#cartModal").classList.contains("open"))renderCartItems();
+  menuStamp=d.stamp;
+  const changed=(!!was&&was!=='[]'&&oldWhatsApp!==CONFIG.whatsapp)||was!==JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name]))||oldFee!==d.deliveryFee||oldLimit!==d.minOrderForFreeDelivery||method!==prep.value;
+  if(changed&&(cart.length||was!=="[]"))showToast("اتحدّثت بيانات الطلب، راجع السلة.");
+  window.dispatchEvent(new CustomEvent("shopchange",{detail:{changed}}));
+  return !changed;
 }
