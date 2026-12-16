@@ -1,0 +1,29 @@
+name: Windows Printer Agent
+on:
+  push:
+    paths:
+      - "windows-printer/**"
+      - "install.bat"
+      - ".github/workflows/windows-printer.yml"
+  pull_request:
+    paths:
+      - "windows-printer/**"
+      - "install.bat"
+      - ".github/workflows/windows-printer.yml"
+  workflow_dispatch:
+
+jobs:
+  windows-printer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Windows printer dependencies
+        run: python -m pip install -r windows-printer/requirements-windows.txt
+      - name: Compile Python files
+        run: python -m compileall -q windows-printer
+      - name: Test Arabic receipt rendering
+        working-directory: windows-printer
+        run: python -m unittest -v
