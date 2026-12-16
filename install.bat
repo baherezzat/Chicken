@@ -22,17 +22,17 @@ if errorlevel 1 (
  pause
  exit /b 1
 )
-if not exist "printer-config.json" (
+if not exist "windows-printer\printer-config.json" (
  echo Printer configuration was not saved.
  pause
  exit /b 1
 )
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$p=(Get-Location).Path; $startup=[Environment]::GetFolderPath('Startup'); $bat=Join-Path $startup 'Banfsag-Auto-Printer.bat'; $content='@echo off'+[Environment]::NewLine+'cd /d ""'+$p+'""'+[Environment]::NewLine+'start """" /min ""'+$p+'\.venv\Scripts\pythonw.exe"" ""'+$p+'\windows-printer\printer_agent.py""'; Set-Content -LiteralPath $bat -Value $content -Encoding ASCII"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$startup=[Environment]::GetFolderPath('Startup'); $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'Banfsag Auto Printer.lnk')); $shortcut.TargetPath=(Join-Path (Get-Location).Path '.venv\Scripts\pythonw.exe'); $shortcut.Arguments='""windows-printer\printer_agent.py""'; $shortcut.WorkingDirectory=(Get-Location).Path; $shortcut.WindowStyle=7; $shortcut.Save()"
 if errorlevel 1 (
  echo Could not configure automatic startup.
  pause
  exit /b 1
 )
 echo.
-echo Setup complete. Printer agent will start when you sign in to Windows.
+echo Setup complete. Printer agent will start automatically when you sign in to Windows.
 pause
