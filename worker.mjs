@@ -250,13 +250,13 @@ export class ShopCatalog{
     items.push({id:product.id,name:product.name,qty:row.qty,unit:product.unit,price:product.price,lineTotal});
    }
    const delivery=input.method==="توصيل"&&subtotal<catalog.minOrderForFreeDelivery?catalog.deliveryFee:0;
-   const orderId="BV-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String((await db.get("order-seq")||0)+1).padStart(4,"0");
-   const order={orderId,createdAt:new Date().toISOString(),name:input.name.trim(),phone:input.phone,address:input.address.trim(),method:input.method,prep:input.prep,notes:input.notes,items,subtotal,delivery,total:subtotal+delivery,status:"pending"};
+   let orderId="";
    await db.transaction(async tx=>{
-    const existing=await tx.get(orderKey);if(existing)return;
-    const seq=await tx.get("order-seq")||0;
-    const id="order:"+orderId;
-    await tx.put(id,order);await tx.put(orderKey,{orderId});await tx.put("order-seq",seq+1);
+    const existing=await tx.get(orderKey);if(existing){orderId=existing.orderId;return}
+    const seq=(await tx.get("order-seq")||0)+1;
+    orderId="BV-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String(seq).padStart(4,"0");
+    const order={orderId,createdAt:new Date().toISOString(),name:input.name.trim(),phone:input.phone,address:input.address.trim(),method:input.method,prep:input.prep,notes:input.notes,items,subtotal,delivery,total:subtotal+delivery,status:"pending"};
+    await tx.put("order:"+orderId,order);await tx.put(orderKey,{orderId});await tx.put("order-seq",seq);
     await tx.put("order-index:"+String(Date.now()).padStart(13,"0")+":"+orderId,orderId);
    });
    const saved=await db.get(orderKey);
