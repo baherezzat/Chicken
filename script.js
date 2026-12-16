@@ -629,7 +629,7 @@ ${notes ? `📝 ملاحظات: ${notes}` : ""}
     showToast("تعذر تسجيل الطلب. راجع اتصال الإنترنت وحاول مرة أخرى.");
     return;
   }
-  const confirmedMsg = msg + "\\n\\n🧾 رقم الطلب: " + orderResult.orderId;
+  const confirmedMsg = msg + "\n\n🧾 رقم الطلب: " + orderResult.orderId;
   location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(confirmedMsg));
 }
 
