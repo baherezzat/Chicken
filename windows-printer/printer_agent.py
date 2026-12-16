@@ -17,11 +17,25 @@ def setup():
     token = input("الصق مفتاح الطباعة الذي سيُنشأ في Cloudflare: ").strip()
     if not token:
         print("لم يتم حفظ الإعدادات."); return
-    printer = win32print.GetDefaultPrinter()
-    print("الطابعة الافتراضية:", printer)
-    if input("استخدام هذه الطابعة؟ (Y/n): ").strip().lower() == "n":
-        for i,p in enumerate(win32print.EnumPrinters(2),1): print(i,p[2])
-        printer = win32print.EnumPrinters(2)[int(input("رقم الطابعة: "))-1][2]
+    printers = [p[2] for p in win32print.EnumPrinters(2)]
+    printer = ""
+    if printers:
+        try:
+            default = win32print.GetDefaultPrinter()
+        except Exception:
+            default = printers[0]
+        print("الطابعة الافتراضية:", default)
+        if input("استخدام هذه الطابعة؟ (Y/n): ").strip().lower() == "n":
+            for i, name in enumerate(printers, 1): print(i, name)
+            choice = int(input("رقم الطابعة: "))
+            if choice < 1 or choice > len(printers):
+                print("اختيار غير صحيح."); return
+            printer = printers[choice - 1]
+        else:
+            printer = default
+    else:
+        print("لم يتم توصيل طابعة بعد. سيتم حفظ مفتاح الاتصال الآن.")
+        print("بعد شراء الطابعة وتثبيت تعريفها، شغّل install.bat مرة أخرى واختر الطابعة.")
     CFG.write_text(json.dumps({"token":token,"printer":printer},ensure_ascii=False,indent=2),encoding="utf-8")
     print("تم حفظ الإعدادات.")
 
@@ -72,23 +86,33 @@ def main():
     if "--setup" in sys.argv or not CFG.exists(): setup()
     if not CFG.exists(): return
     cfg=json.loads(CFG.read_text(encoding="utf-8"))
-    token=cfg["token"]; printer=cfg["printer"]
+    token=cfg["token"]; printer=cfg.get("printer","")
     print("بدأ استقبال الطلبات. اترك النافذة مفتوحة.")
-    seen=set()
+    if not printer:
+        print("لا توجد طابعة محددة بعد. سيستمر البرنامج في الانتظار؛ أعد الإعداد بعد توصيل الطابعة.")
+    state_file = ROOT / "printed-orders.json"
+    try:
+        printed = set(json.loads(state_file.read_text(encoding="utf-8"))) if state_file.exists() else set()
+    except Exception:
+        printed = set()
     while True:
         try:
             r=requests.get(BASE+"/api/print/next",headers={"Authorization":"Bearer "+token},timeout=20)
             r.raise_for_status()
             orders=r.json().get("orders",[])
             for o in orders:
-                if o["orderId"] in seen: continue
-                print("طباعة",o["orderId"])
-                print_order(o,printer)
+                order_id = o["orderId"]
+                if order_id not in printed:
+                    if not printer:
+                        continue
+                    print("طباعة", order_id)
+                    print_order(o, printer)
+                    printed.add(order_id)
+                    state_file.write_text(json.dumps(sorted(printed),ensure_ascii=False,indent=2),encoding="utf-8")
                 ack=requests.post(BASE+"/api/print/ack",headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
-                                 json={"orderIds":[o["orderId"]]},timeout=20)
+                                 json={"orderIds":[order_id]},timeout=20)
                 ack.raise_for_status()
-                seen.add(o["orderId"])
-                print("تم إرسال الفاتورة للطابعة:",o["orderId"])
+                print("تم تأكيد الطلب المطبوع:", order_id)
         except requests.HTTPError as e:
             print("خطأ اتصال/صلاحية:",e)
         except Exception as e:
