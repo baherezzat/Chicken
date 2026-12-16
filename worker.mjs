@@ -255,7 +255,7 @@ export class ShopCatalog{
    await db.transaction(async tx=>{
     const existing=await tx.get(orderKey);if(existing){orderId=existing.orderId;return}
     const seq=(await tx.get("order-seq")||0)+1;
-    orderId="BV-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String(seq).padStart(4,"0");
+    orderId="BV-"+cairo().slice(0,10).replaceAll("-","")+"-"+String(seq).padStart(4,"0");
     const order={orderId,createdAt:new Date().toISOString(),name:input.name.trim(),phone:input.phone,address:input.address.trim(),method:input.method,prep:input.prep,notes:input.notes,items,subtotal,delivery,total:subtotal+delivery,status:"pending"};
     await tx.put("order:"+orderId,order);await tx.put(orderKey,{orderId});await tx.put("order-seq",seq);
     await tx.put("print-pending:"+orderId,orderId);
