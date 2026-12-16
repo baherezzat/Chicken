@@ -221,7 +221,7 @@ export class ShopCatalog{
   const read=async()=>withContent(await db.get("shop")||initial);
   const query=new URL(req.url).searchParams;
   if(path==="/api/orders"&&req.method==="POST"){
-   if(req.headers.get("Origin")!==new URL(req.url).origin||!/^application\\/json/.test(req.headers.get("Content-Type")||""))return reply({},403);
+   if(req.headers.get("Origin")!==new URL(req.url).origin||!/^application\/json/.test(req.headers.get("Content-Type")||""))return reply({},403);
    const ip=req.headers.get("CF-Connecting-IP")||"unknown";
    const bucket=Math.floor(Date.now()/60000),rateKey="order-rate:"+bucket+":"+await hash(ip).then(x=>x.slice(0,16));
    const allowed=await db.transaction(async tx=>{const n=await tx.get(rateKey)||0;if(n>=8)return false;await tx.put(rateKey,n+1);return true});
@@ -229,7 +229,7 @@ export class ShopCatalog{
    const input=await req.json().catch(()=>null);
    if(!input||typeof input.requestId!=="string"||!/^[a-zA-Z0-9-]{12,80}$/.test(input.requestId)||
       typeof input.name!=="string"||!input.name.trim()||input.name.length>100||
-      typeof input.phone!=="string"||!/^01[0125]\\d{8}$/.test(input.phone)||
+      typeof input.phone!=="string"||!/^01[0125]\d{8}$/.test(input.phone)||
       !["توصيل","استلام من المحل"].includes(input.method)||
       typeof input.address!=="string"||input.address.length>300||
       typeof input.prep!=="string"||input.prep.length>300||
@@ -275,7 +275,7 @@ export class ShopCatalog{
    const body=await req.json().catch(()=>null);
    if(!Array.isArray(body?.orderIds)||!body.orderIds.length||body.orderIds.length>5)return reply({},400);
    for(const id of body.orderIds){
-    if(typeof id!=="string"||!/^BV-\\d{8}-\\d{4}$/.test(id))continue;
+    if(typeof id!=="string"||!/^BV-\d{8}-\d{4}$/.test(id))continue;
     const key="order:"+id,order=await db.get(key);if(order&&order.status==="pending"){order.status="printed";order.printedAt=new Date().toISOString();await db.put(key,order)}
    }
    return reply({ok:true});
