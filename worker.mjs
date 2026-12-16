@@ -283,7 +283,7 @@ export class ShopCatalog{
    const body=await req.json().catch(()=>null);
    if(!Array.isArray(body?.orderIds)||!body.orderIds.length||body.orderIds.length>5)return reply({},400);
    for(const id of body.orderIds){
-    if(typeof id!=="string"||!/^BV-\d{8}-\d{4}$/.test(id))continue;
+    if(typeof id!=="string"||!/^BV-\d{8}-\d{4,10}$/.test(id))continue;
     const key="order:"+id,order=await db.get(key);if(order&&order.status==="pending"){order.status="printed";order.printedAt=new Date().toISOString();await db.put(key,order);await db.delete("print-pending:"+id)}
    }
    return reply({ok:true});
