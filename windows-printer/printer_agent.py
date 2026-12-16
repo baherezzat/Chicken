@@ -71,9 +71,23 @@ def receipt(o):
     if o.get("prep"): lines.append(("التجهيز: "+o["prep"],17,False))
     if o.get("notes"): lines.append(("ملاحظات: "+o["notes"],17,False))
     lines += [("-"*34,18,False),("شكراً لثقتكم بنا",20,True)]
-    h=sum(sz+15 for _,sz,_ in lines)+35
-    im=Image.new("RGB",(WIDTH,h),"white"); d=ImageDraw.Draw(im); y=15
+    expanded=[]
+    max_width=WIDTH-24
     for text,sz,bold in lines:
+        f=font(sz,bold)
+        words=str(text).split()
+        current=""
+        for word in words or [""]:
+            candidate=(current+" "+word).strip()
+            if current and ImageDraw.Draw(Image.new("RGB",(1,1))).textbbox((0,0),ar(candidate),font=f)[2]>max_width:
+                expanded.append((current,sz,bold))
+                current=word
+            else:
+                current=candidate
+        expanded.append((current,sz,bold))
+    h=sum(sz+15 for _,sz,_ in expanded)+35
+    im=Image.new("RGB",(WIDTH,h),"white"); d=ImageDraw.Draw(im); y=15
+    for text,sz,bold in expanded:
         f=font(sz,bold); shown=ar(text)
         d.text((WIDTH-12,y),shown,font=f,fill="black",anchor="ra")
         y+=sz+15
@@ -81,11 +95,17 @@ def receipt(o):
 
 def print_order(o, printer):
     im=receipt(o)
-    dc=win32ui.CreateDC(); dc.CreatePrinterDC(printer)
-    dc.StartDoc("طيور البنفسج "+o["orderId"]); dc.StartPage()
-    dib=ImageWin.Dib(im)
-    dib.draw(dc.GetHandleOutput(),(0,0,im.width,im.height))
-    dc.EndPage(); dc.EndDoc(); dc.DeleteDC()
+    dc=win32ui.CreateDC()
+    try:
+        dc.CreatePrinterDC(printer)
+        dc.StartDoc("طيور البنفسج "+o["orderId"])
+        dc.StartPage()
+        dib=ImageWin.Dib(im)
+        dib.draw(dc.GetHandleOutput(),(0,0,im.width,im.height))
+        dc.EndPage()
+        dc.EndDoc()
+    finally:
+        dc.DeleteDC()
 
 def main():
     if "--setup" in sys.argv:
