@@ -1,4 +1,4 @@
-import os, time, json, tempfile, subprocess, shutil, sys
+import os, time, json, sys, logging
 from pathlib import Path
 from datetime import datetime
 import requests
@@ -11,10 +11,14 @@ BASE = "https://chicken.egyptfree13.workers.dev"
 ROOT = Path(__file__).resolve().parent
 CFG = ROOT / "printer-config.json"
 WIDTH = 576
+LOG_DIR = Path(os.environ.get("LOCALAPPDATA", str(ROOT))) / "BanfsagPrinter"
+LOG_DIR.mkdir(parents=True, exist_ok=True)
+logging.basicConfig(filename=LOG_DIR / "printer.log", level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", encoding="utf-8")
+log = logging.getLogger("banfsag-printer")
 
 def setup():
     print("\nطيور البنفسج - برنامج الطباعة التلقائية")
-    token = input("الصق مفتاح الطباعة الذي سيُنشأ في Cloudflare: ").strip()
+    token = input("الصق مفتاح الطباعة الذي تم إعداده في Cloudflare: ").strip()
     if not token:
         print("لم يتم حفظ الإعدادات."); return
     printers = [p[2] for p in win32print.EnumPrinters(2)]
@@ -37,6 +41,7 @@ def setup():
         print("لم يتم توصيل طابعة بعد. سيتم حفظ مفتاح الاتصال الآن.")
         print("بعد شراء الطابعة وتثبيت تعريفها، شغّل install.bat مرة أخرى واختر الطابعة.")
     CFG.write_text(json.dumps({"token":token,"printer":printer},ensure_ascii=False,indent=2),encoding="utf-8")
+    log.info("Printer configuration saved; printer=%s", printer or "not configured")
     print("تم حفظ الإعدادات.")
 
 def ar(s):
@@ -70,7 +75,7 @@ def receipt(o):
     im=Image.new("RGB",(WIDTH,h),"white"); d=ImageDraw.Draw(im); y=15
     for text,sz,bold in lines:
         f=font(sz,bold); shown=ar(text)
-        d.text((WIDTH-12,y),shown,font=f,fill="black",anchor="ra",direction="rtl")
+        d.text((WIDTH-12,y),shown,font=f,fill="black",anchor="ra")
         y+=sz+15
     return im
 
@@ -91,6 +96,7 @@ def main():
         return
     cfg=json.loads(CFG.read_text(encoding="utf-8"))
     token=cfg["token"]; printer=cfg.get("printer","")
+    log.info("Printer agent started; printer=%s", printer or "not configured")
     print("بدأ استقبال الطلبات. اترك النافذة مفتوحة.")
     if not printer:
         print("لا توجد طابعة محددة بعد. سيستمر البرنامج في الانتظار؛ أعد الإعداد بعد توصيل الطابعة.")
@@ -109,6 +115,7 @@ def main():
                 if order_id not in printed:
                     if not printer:
                         continue
+                    log.info("Printing order %s", order_id)
                     print("طباعة", order_id)
                     print_order(o, printer)
                     printed.add(order_id)
@@ -116,10 +123,13 @@ def main():
                 ack=requests.post(BASE+"/api/print/ack",headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"},
                                  json={"orderIds":[order_id]},timeout=20)
                 ack.raise_for_status()
+                log.info("Acknowledged order %s", order_id)
                 print("تم تأكيد الطلب المطبوع:", order_id)
         except requests.HTTPError as e:
+            log.exception("HTTP error while polling or acknowledging orders")
             print("خطأ اتصال/صلاحية:",e)
         except Exception as e:
+            log.exception("Printing cycle failed; will retry")
             print("تعذر الطباعة - سيعاد المحاولة:",e)
         time.sleep(5)
 
