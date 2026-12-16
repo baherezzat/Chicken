@@ -72,6 +72,7 @@ def receipt(o):
     if o.get("notes"): lines.append(("ملاحظات: "+o["notes"],17,False))
     lines += [("-"*34,18,False),("شكراً لثقتكم بنا",20,True)]
     expanded=[]
+    measure=ImageDraw.Draw(Image.new("RGB",(1,1)))
     max_width=WIDTH-24
     for text,sz,bold in lines:
         f=font(sz,bold)
@@ -79,7 +80,7 @@ def receipt(o):
         current=""
         for word in words or [""]:
             candidate=(current+" "+word).strip()
-            if current and ImageDraw.Draw(Image.new("RGB",(1,1))).textbbox((0,0),ar(candidate),font=f)[2]>max_width:
+            if current and measure.textbbox((0,0),ar(candidate),font=f)[2]>max_width:
                 expanded.append((current,sz,bold))
                 current=word
             else:
