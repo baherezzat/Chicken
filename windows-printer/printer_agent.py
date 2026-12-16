@@ -83,8 +83,12 @@ def print_order(o, printer):
     dc.EndPage(); dc.EndDoc(); dc.DeleteDC()
 
 def main():
-    if "--setup" in sys.argv or not CFG.exists(): setup()
-    if not CFG.exists(): return
+    if "--setup" in sys.argv:
+        setup()
+        return
+    if not CFG.exists():
+        setup()
+        return
     cfg=json.loads(CFG.read_text(encoding="utf-8"))
     token=cfg["token"]; printer=cfg.get("printer","")
     print("بدأ استقبال الطلبات. اترك النافذة مفتوحة.")
