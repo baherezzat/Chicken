@@ -611,7 +611,26 @@ ${notes ? `📝 ملاحظات: ${notes}` : ""}
 
 ⏰ موعد الطلب: ${new Date().toLocaleString("ar-EG")}`;
 
-  location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg));
+  const requestId = (crypto.randomUUID ? crypto.randomUUID() : "ord-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+  let orderResult;
+  try {
+    const saved = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        requestId, name, phone, address: method === "توصيل" ? address : "",
+        method, prep, notes,
+        items: cart.map(i => ({ id: i.id, qty: i.qty }))
+      })
+    });
+    orderResult = await saved.json();
+    if (!saved.ok || !orderResult.orderId) throw new Error(orderResult.error || "تعذر تسجيل الطلب");
+  } catch (error) {
+    showToast("تعذر تسجيل الطلب. راجع اتصال الإنترنت وحاول مرة أخرى.");
+    return;
+  }
+  const confirmedMsg = msg + "\\n\\n🧾 رقم الطلب: " + orderResult.orderId;
+  location.assign("https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(confirmedMsg));
 }
 
 /* ---------- العروض ---------- */
