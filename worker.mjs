@@ -69,7 +69,7 @@ async function authorized(token,nonce,client,owners){
  const [h,p,s]=pieces,header=jsonPart(h);
  if(header.alg!=="RS256"||typeof header.kid!=="string")return false;
  if(Date.now()>refreshAt||!googleKeys.some(k=>k.kid===header.kid)){
-  const r=await fetch("https://www.googleapis.com/oauth2/v3/certs",{redirect:"error"});
+  const r=await fetch("https://www.googleapis.com/oauth2/v3/certs",{redirect:"manual"});
   if(!r.ok)throw Error("keys");
   googleKeys=(await r.json()).keys;
   refreshAt=Date.now()+1000*Math.min(3600,Number(r.headers.get("cache-control")?.match(/max-age=(\d+)/)?.[1]||300));
