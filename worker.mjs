@@ -4,6 +4,10 @@ export default {
  async fetch(req,env){
   const url=new URL(req.url);
   if(url.pathname==="/admin"||url.pathname==="/admin/")return ownerPage(env);
+  if(url.pathname==="/api/orders"||url.pathname==="/api/print/next"||url.pathname==="/api/print/ack"){
+   if(!env.SHOP)return reply({error:"التخزين غير مفعل"},503);
+   return env.SHOP.get(env.SHOP.idFromName("banfsag")).fetch(req);
+  }
   if(url.pathname==="/api/catalog"||url.pathname.startsWith("/admin/")){
    if(!env.SHOP)return reply({error:"التخزين غير مفعل"},503);
    if(req.method==="POST"&&(!Number(req.headers.get("Content-Length"))||Number(req.headers.get("Content-Length"))>(url.pathname==="/admin/image"?750000:150000)))return reply({},413);
@@ -216,6 +220,66 @@ export class ShopCatalog{
   const path=new URL(req.url).pathname,db=this.db;
   const read=async()=>withContent(await db.get("shop")||initial);
   const query=new URL(req.url).searchParams;
+  if(path==="/api/orders"&&req.method==="POST"){
+   if(req.headers.get("Origin")!==new URL(req.url).origin||!/^application\\/json/.test(req.headers.get("Content-Type")||""))return reply({},403);
+   const ip=req.headers.get("CF-Connecting-IP")||"unknown";
+   const bucket=Math.floor(Date.now()/60000),rateKey="order-rate:"+bucket+":"+await hash(ip).then(x=>x.slice(0,16));
+   const allowed=await db.transaction(async tx=>{const n=await tx.get(rateKey)||0;if(n>=8)return false;await tx.put(rateKey,n+1);return true});
+   if(!allowed)return reply({error:"محاولات كثيرة. حاول بعد دقيقة."},429);
+   const input=await req.json().catch(()=>null);
+   if(!input||typeof input.requestId!=="string"||!/^[a-zA-Z0-9-]{12,80}$/.test(input.requestId)||
+      typeof input.name!=="string"||!input.name.trim()||input.name.length>100||
+      typeof input.phone!=="string"||!/^01[0125]\\d{8}$/.test(input.phone)||
+      !["توصيل","استلام من المحل"].includes(input.method)||
+      typeof input.address!=="string"||input.address.length>300||
+      typeof input.prep!=="string"||input.prep.length>300||
+      typeof input.notes!=="string"||input.notes.length>500||
+      !Array.isArray(input.items)||!input.items.length||input.items.length>40)return reply({error:"راجع بيانات الطلب."},400);
+   const orderKey="order-request:"+input.requestId;
+   const prior=await db.get(orderKey);
+   if(prior)return reply({orderId:prior.orderId,duplicate:true});
+   const catalog=await read(),items=[],seen=new Set();
+   let subtotal=0;
+   for(const row of input.items){
+    const product=catalog.products.find(p=>p.id===row?.id&&p.available);
+    if(!product||typeof row.qty!=="number"||!Number.isFinite(row.qty)||row.qty<=0||row.qty>100||
+       !Number.isSafeInteger(row.qty/product.step)||seen.has(row.id))return reply({error:"أحد المنتجات أو الكميات لم يعد متاحاً. حدّث الصفحة."},409);
+    seen.add(row.id);
+    const lineTotal=Math.round(product.price*row.qty*100)/100;
+    subtotal+=lineTotal;
+    items.push({id:product.id,name:product.name,qty:row.qty,unit:product.unit,price:product.price,lineTotal});
+   }
+   const delivery=input.method==="توصيل"&&subtotal<catalog.minOrderForFreeDelivery?catalog.deliveryFee:0;
+   const orderId="BV-"+new Date().toISOString().slice(0,10).replaceAll("-","")+"-"+String((await db.get("order-seq")||0)+1).padStart(4,"0");
+   const order={orderId,createdAt:new Date().toISOString(),name:input.name.trim(),phone:input.phone,address:input.address.trim(),method:input.method,prep:input.prep,notes:input.notes,items,subtotal,delivery,total:subtotal+delivery,status:"pending"};
+   await db.transaction(async tx=>{
+    const existing=await tx.get(orderKey);if(existing)return;
+    const seq=await tx.get("order-seq")||0;
+    const id="order:"+orderId;
+    await tx.put(id,order);await tx.put(orderKey,{orderId});await tx.put("order-seq",seq+1);
+    await tx.put("order-index:"+String(Date.now()).padStart(13,"0")+":"+orderId,orderId);
+   });
+   const saved=await db.get(orderKey);
+   return reply({orderId:saved.orderId});
+  }
+  if(path==="/api/print/next"&&req.method==="GET"){
+   const token=this.env.PRINTER_TOKEN;
+   if(!token||req.headers.get("Authorization")!=="Bearer "+token)return reply({},401);
+   const all=await db.list({prefix:"order:",limit:100});
+   const orders=Array.from(all.values()).filter(o=>o.status==="pending").sort((a,b)=>a.createdAt.localeCompare(b.createdAt)).slice(0,5);
+   return reply({orders});
+  }
+  if(path==="/api/print/ack"&&req.method==="POST"){
+   const token=this.env.PRINTER_TOKEN;
+   if(!token||req.headers.get("Authorization")!=="Bearer "+token)return reply({},401);
+   const body=await req.json().catch(()=>null);
+   if(!Array.isArray(body?.orderIds)||!body.orderIds.length||body.orderIds.length>5)return reply({},400);
+   for(const id of body.orderIds){
+    if(typeof id!=="string"||!/^BV-\\d{8}-\\d{4}$/.test(id))continue;
+    const key="order:"+id,order=await db.get(key);if(order&&order.status==="pending"){order.status="printed";order.printedAt=new Date().toISOString();await db.put(key,order)}
+   }
+   return reply({ok:true});
+  }
   if(path==="/api/catalog"&&req.method==="GET"&&query.has("image"))return readImage(query.get("image"),db);
   if(path==="/api/catalog"&&req.headers.get("Upgrade")?.toLowerCase()==="websocket"){
    if(req.headers.get("Origin")!==new URL(req.url).origin)return reply({},403);
