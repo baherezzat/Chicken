@@ -27,7 +27,7 @@ if not exist "windows-printer\printer-config.json" (
  pause
  exit /b 1
 )
-powershell -NoProfile -ExecutionPolicy Bypass -Command "$startup=[Environment]::GetFolderPath('Startup'); $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'Banfsag Auto Printer.lnk')); $shortcut.TargetPath=(Join-Path (Get-Location).Path '.venv\Scripts\pythonw.exe'); $shortcut.Arguments='""windows-printer\printer_agent.py""'; $shortcut.WorkingDirectory=(Get-Location).Path; $shortcut.WindowStyle=7; $shortcut.Save()"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$startup=[Environment]::GetFolderPath('Startup'); $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $startup 'Banfsag Auto Printer.lnk')); $shortcut.TargetPath=(Join-Path (Get-Location).Path '.venv\Scripts\pythonw.exe'); $shortcut.Arguments='windows-printer\printer_agent.py'; $shortcut.WorkingDirectory=(Get-Location).Path; $shortcut.WindowStyle=7; $shortcut.Save()"
 if errorlevel 1 (
  echo Could not configure automatic startup.
  pause
