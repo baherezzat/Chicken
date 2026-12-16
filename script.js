@@ -107,6 +107,7 @@ let menuOffset = 0;
 
 let filtersBound=false;
 function renderFilters() {
+ const previousFilter = currentFilter;
  currentFilter="";
   const box = $("#filters");
   const grid = $("#productsGrid");
@@ -131,7 +132,7 @@ function renderFilters() {
     grid.append(group);
     return group;
   });
-  if(filtersBound){if(showAllProducts){grid.classList.remove("by-category");highlightCategory("all")}else highlightCategory(productGroups[0]?.dataset.category||"all");return}
+  if(filtersBound){if(showAllProducts){grid.classList.remove("by-category");highlightCategory("all")}else highlightCategory(categories.some(c=>c.id===previousFilter)?previousFilter:productGroups[0]?.dataset.category||"all");return}
   filtersBound=true;
   box.addEventListener("click", e => {
     const button = e.target.closest(".filter-btn");
@@ -254,7 +255,7 @@ function renderProducts() {
 function readQty(card, p) {
   const input = card.querySelector(".qty-input");
   let q = parseFloat(input.value);
-  if (isNaN(q) || q < p.step) q = p.step;
+  if (!Number.isFinite(q) || q < p.step || !Number.isSafeInteger(Math.round(q / p.step))) q = p.step;
   // تقريب لأقرب خطوة
   q = Math.round(q / p.step) * p.step;
   input.value = q;
@@ -263,7 +264,21 @@ function readQty(card, p) {
 
 /* ---------- السلة ---------- */
 let cart = [];
-try { cart = JSON.parse(localStorage.getItem(CART_KEY)) || []; } catch { cart = []; }
+function validCartRows(rows, checkMenu = true) {
+  if (!Array.isArray(rows)) return [];
+  const seen = new Set();
+  return rows.filter(row => {
+    if (!Number.isSafeInteger(row?.id) || row.id < 1 || seen.has(row.id)) return false;
+    const product = checkMenu ? getProduct(row.id) : null;
+    if (checkMenu && !product?.available) return false;
+    if (typeof row.qty !== "number" || row.qty <= 0 ||
+        !Number.isSafeInteger(row.qty / (product?.step ?? 0.5))) return false;
+    seen.add(row.id);
+    return true;
+  }).map(({id,qty}) => ({id,qty}));
+}
+try { cart = validCartRows(JSON.parse(localStorage.getItem(CART_KEY)), false); } catch { cart = []; }
+let pendingCartRows = [];
 
 function syncMenuItem(id) {
   const card = document.querySelector('#productsGrid .product-card[data-id="' + id + '"]');
@@ -277,7 +292,7 @@ function syncMenuItem(id) {
 }
 
 function saveCart(id) {
-  try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
+  try { localStorage.setItem(CART_KEY, JSON.stringify([...cart, ...pendingCartRows])); } catch {}
   updateCartBadge();
   syncMenuItem(id);
 }
@@ -292,7 +307,9 @@ function updateCartBadge() {
 
 function addToCart(id, qty) {
   const p = getProduct(id);
+  if (!p?.available || typeof qty !== "number" || qty <= 0 || !Number.isSafeInteger(qty / p.step)) return;
   const found = cart.find(i => i.id === id);
+  if (!Number.isSafeInteger(((found?.qty || 0) + qty) / p.step)) return;
   if (found) found.qty = +(found.qty + qty).toFixed(2);
   else cart.push({ id, qty });
   saveCart(id);
@@ -305,6 +322,7 @@ function changeQty(id, delta) {
   const p = getProduct(id);
   const qty = +(item.qty + delta).toFixed(2);
   if (qty < p.step) return removeFromCart(id);
+  if (!Number.isSafeInteger(qty / p.step)) return;
   item.qty = qty;
   saveCart(id);
   if ($("#cartModal").classList.contains("open")) {
@@ -475,7 +493,10 @@ function renderSummary(subtotal) {
 async function checkoutWhatsApp() {
   if(!await refreshCatalog()){showToast("راجع الأسعار والاتصال واضغط تاني.");return}
   const name = $("#custName").value.trim();
-  const phone = $("#custPhone").value.trim();
+  const phone = $("#custPhone").value.trim()
+    .replace(/[٠-٩۰-۹]/g, digit => String(digit.charCodeAt(0) & 15))
+    .replace(/[\s()\-]/g, "")
+    .replace(/^(?:\+20|0020|20)(?=1\d{9}$)/, "0");
   const prep = $("#prepSelect").value;
   const notes = $("#custNotes").value.trim();
   const method = $("#deliveryMethod").value;
@@ -483,6 +504,7 @@ async function checkoutWhatsApp() {
 
   if (!name)  { orderError("custName","من فضلك اكتب اسمك"); return; }
   if (!phone) { orderError("custPhone","من فضلك اكتب رقم الموبايل"); return; }
+  if (!/^01[0125]\d{8}$/.test(phone)) { orderError("custPhone","راجع رقم الموبايل المصري، مثال 01xxxxxxxxx"); return; }
   if (method === "توصيل" && !address) { orderError("custAddress","من فضلك اكتب عنوان التوصيل"); return; }
   if (!cart.length) { showToast("🛒 السلة فاضية"); return; }
 
@@ -504,7 +526,7 @@ async function checkoutWhatsApp() {
 ${lines}
 
 💰 إجمالي المنتجات: ${fmt(subtotal)}
-🚚 التوصيل: ${freeDel ? "مجاني 🎉" : fmt(delivery)}
+🚚 التوصيل: ${!isDelivery ? "استلام من المحل" : !delivery ? "مجاني 🎉" : fmt(delivery)}
 💵 الإجمالي الكلي: ${fmt(total)}
 
 👤 الاسم: ${name}
@@ -709,8 +731,8 @@ function setupModals() {
 
 /* ---------- تشغيل ---------- */
 document.addEventListener("DOMContentLoaded", () => {
-  const previousCart=cart;cart=cart.filter(i=>getProduct(i.id));
-  if(previousCart.length!==cart.length)window.savedMenuCart=previousCart;
+  pendingCartRows = cart.filter(i => !getProduct(i.id));
+  cart = validCartRows(cart);
   buildHeader();
   renderHero();
   renderCategories();
@@ -738,8 +760,8 @@ function refreshCatalog(){
   Object.assign(CONFIG,d);
   const prep=$("#prepSelect"),method=prep.value;
   prep.replaceChildren(...d.prep.map(t=>new Option(t,t)));if(d.prep.includes(method))prep.value=method;
-  if(window.savedMenuCart)for(const i of window.savedMenuCart)if(i.id>15&&!cart.some(x=>x.id===i.id))cart.push(i);
-  delete window.savedMenuCart;cart=cart.filter(i=>getProduct(i.id)?.available);
+  cart = validCartRows([...cart, ...pendingCartRows]);
+  pendingCartRows = [];
   try{localStorage.setItem(CART_KEY,JSON.stringify(cart))}catch{}
   renderProducts();renderFilters();renderOffers();updateCartBadge();
   $("#contactHours").textContent=d.workingHours;$("#contactAreas").textContent=d.deliveryAreas;
