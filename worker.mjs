@@ -98,7 +98,7 @@ function productAvailable(p,now=Date.now()){
 }
 function effectiveCatalog(data){return {...data,products:data.products.map(p=>({...p,available:productAvailable(p)}))}}
 function cairoLocalToUTC(value){
- check(typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value));
+ check(typeof value==="string"&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value));
  const [date,time]=value.split("T"),[y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number);
  const target=Date.UTC(y,m-1,d,h,min);let candidate=target;
  const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
@@ -226,7 +226,7 @@ function cleanData(d,old,inputRestore=false){
    const unavailable_manual=x.unavailable_manual===undefined?(x.available===false&&!x.unavailable_until):x.unavailable_manual;
    check(typeof unavailable_manual==="boolean");
    const unavailable_until=x.unavailable_until??null;
-   check(unavailable_until===null||(typeof unavailable_until==="string"&&/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(unavailable_until)&&Number.isFinite(Date.parse(unavailable_until))));
+   check(unavailable_until===null||(typeof unavailable_until==="string"&&/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\\.\d{3}Z$/.test(unavailable_until)&&Number.isFinite(Date.parse(unavailable_until))));
    return {...p,name:str(x.name),available:productAvailable({...x,unavailable_manual,unavailable_until}),unavailable_until,unavailable_manual,unavailable_updated_at:typeof x.unavailable_updated_at==="string"?x.unavailable_updated_at:null,cat:x.cat,unit:x.unit,step:x.unit==="كيلو"?.5:1};
   });
   if(k==="products"&&!inputRestore)check(old.products.every(p=>seen.has(p.id)));
