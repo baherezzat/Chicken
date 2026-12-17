@@ -265,18 +265,24 @@ function updateStockCountdowns(){
   const left=Date.parse(el.dataset.until)-(Date.now()+serverClockOffset);
   if(!Number.isFinite(left)){el.textContent='';return}
   if(left<=0){
-   el.textContent='جاري تحديث التوفر…';
+   el.innerHTML='<span class="stock-expired">لحظة واحدة… نحدّث حالة المنتج</span>';
    if(!el.dataset.refreshRequested){
     el.dataset.refreshRequested='1';
     refreshCatalog().then(ok=>{
-     const product= getProduct(Number(el.closest('.product-card')?.dataset.id));
+     const product=getProduct(Number(el.closest('.product-card')?.dataset.id));
      if(!ok||!product||!product.available)delete el.dataset.refreshRequested;
     });
    }
    return;
   }
-  const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);
-  el.textContent='متبقي '+(days?days+' يوم ':'')+(hours?hours+' ساعة ':'')+(mins?mins+' دقيقة ':'')+secs+' ثانية';
+  const values=[
+   [Math.floor(left/86400000),'يوم'],
+   [Math.floor(left%86400000/3600000),'ساعة'],
+   [Math.floor(left%3600000/60000),'دقيقة'],
+   [Math.floor(left%60000/1000),'ثانية']
+  ];
+  const digits=n=>String(n).padStart(2,'0').replace(/\\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[+d]);
+  el.innerHTML='<span class="stock-countdown-title">الوقت المتبقي لعودة المنتج</span><span class="stock-countdown-units">'+values.map(([n,label])=>'<span class="stock-time-unit"><b>'+digits(n)+'</b><small>'+label+'</small></span>').join('')+'</span>';
  });
 }
 setInterval(updateStockCountdowns,1000);
