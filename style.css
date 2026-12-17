@@ -1297,3 +1297,64 @@ html{font-size:107%}
  display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.5;color:inherit;
 }
 .product-card.out-of-stock .product-body{opacity:.62}
+
+/* Restore the earlier premium segmented timer inside the original stock overlay */
+.product-card.out-of-stock .stock-countdown{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ width:100%;
+ margin-top:8px;
+ padding:0;
+ background:transparent;
+ color:var(--green-dark);
+ overflow:visible;
+}
+.product-card.out-of-stock .stock-countdown-title{
+ display:block;
+ color:#657468;
+ font-size:10px;
+ font-weight:800;
+ line-height:1.4;
+}
+.product-card.out-of-stock .stock-countdown-units{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:5px;
+ width:100%;
+ direction:rtl;
+}
+.product-card.out-of-stock .stock-time-unit{
+ min-width:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:2px;
+ padding:7px 2px 6px;
+ border:1px solid #e1e9df;
+ border-radius:10px;
+ background:linear-gradient(180deg,#f5f8f2,#eaf0e8);
+}
+.product-card.out-of-stock .stock-time-unit b{
+ color:#1e5631;
+ font-family:inherit;
+ font-size:clamp(15px,1.5vw,21px);
+ font-weight:900;
+ font-variant-numeric:tabular-nums;
+ line-height:1.15;
+}
+.product-card.out-of-stock .stock-time-unit small{
+ color:#68796b;
+ font-size:9px;
+ font-weight:800;
+ line-height:1.2;
+}
+@media(max-width:520px){
+ .product-card.out-of-stock .stock-countdown{gap:5px;margin-top:6px}
+ .product-card.out-of-stock .stock-countdown-title{font-size:8px}
+ .product-card.out-of-stock .stock-countdown-units{gap:3px}
+ .product-card.out-of-stock .stock-time-unit{padding:5px 1px 4px;border-radius:7px}
+ .product-card.out-of-stock .stock-time-unit b{font-size:13px}
+ .product-card.out-of-stock .stock-time-unit small{font-size:8px}
+}
