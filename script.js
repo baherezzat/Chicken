@@ -264,7 +264,17 @@ function updateStockCountdowns(){
  document.querySelectorAll('.stock-countdown[data-until]').forEach(el=>{
   const left=Date.parse(el.dataset.until)-Date.now();
   if(!Number.isFinite(left)){el.textContent='';return}
-  if(left<=0){el.textContent='جاري تحديث التوفر…';return}
+  if(left<=0){
+   el.textContent='جاري تحديث التوفر…';
+   if(!el.dataset.refreshRequested){
+    el.dataset.refreshRequested='1';
+    refreshCatalog().then(ok=>{
+     const product= getProduct(Number(el.closest('.product-card')?.dataset.id));
+     if(!ok||!product||!product.available)delete el.dataset.refreshRequested;
+    });
+   }
+   return;
+  }
   const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);
   el.textContent='متبقي '+(days?days+' يوم ':'')+(hours?hours+' ساعة ':'')+(mins?mins+' دقيقة ':'')+secs+' ثانية';
  });
@@ -278,7 +288,7 @@ function renderProducts() {
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<span class="out-stock">${p.unavailable_until ? "خلص، هيرجع " + new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until)) : "خلص مؤقتًا"}${p.unavailable_until ? `<small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : ""}</span>` : ""}
+        ${!p.available ? `<span class="out-stock"><span class="stock-status-card"><span class="stock-status-icon" aria-hidden="true">◷</span><strong>غير متاح مؤقتًا</strong>${p.unavailable_until ? `<span class="stock-return">موعد العودة: ${new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until))}</span><small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : `<span class="stock-return">سيعود عند توفره</span>`}</span></span>` : ""}
       </div>
       <div class="product-body">
         <h3>${p.name}</h3>
