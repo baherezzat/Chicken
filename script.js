@@ -294,7 +294,7 @@ function renderProducts() {
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<span class="out-stock">${p.unavailable_until ? "خلص، هيرجع " + new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until)) : "خلص مؤقتًا"}${p.unavailable_until ? `<small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : ""}</span>` : ""}
+        ${!p.available ? `<span class="out-stock"><span class="stock-overlay-panel"><strong class="stock-overlay-title">خلص، هيرجع</strong>${p.unavailable_until ? `<span class="stock-overlay-date">${new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}).format(new Date(p.unavailable_until))}</span><small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : `<span class="stock-overlay-date">عند توفر المنتج مرة أخرى</span>`}</span></span>` : ""}
       </div>
       <div class="product-body">
         <h3>${p.name}</h3>
