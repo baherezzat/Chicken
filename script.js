@@ -260,6 +260,16 @@ function setFilter(id) {
   window.scrollTo({top:scrollY + target.getBoundingClientRect().top - menuOffset - 8,behavior:"instant"});
 }
 
+function updateStockCountdowns(){
+ document.querySelectorAll('.stock-countdown[data-until]').forEach(el=>{
+  const left=Date.parse(el.dataset.until)-Date.now();
+  if(!Number.isFinite(left)){el.textContent='';return}
+  if(left<=0){el.textContent='جاري تحديث التوفر…';return}
+  const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);
+  el.textContent='متبقي '+(days?days+' يوم ':'')+(hours?hours+' ساعة ':'')+(mins?mins+' دقيقة ':'')+secs+' ثانية';
+ });
+}
+setInterval(updateStockCountdowns,1000);
 function renderProducts() {
   const grid = $("#productsGrid");
   const list = CONFIG.products;
@@ -268,7 +278,7 @@ function renderProducts() {
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<span class="out-stock">${p.unavailable_until ? "خلص، هيرجع الساعة " + new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"}).format(new Date(p.unavailable_until)) : "خلص مؤقتًا"}</span>` : ""}
+        ${!p.available ? `<span class="out-stock">${p.unavailable_until ? "خلص، هيرجع " + new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until)) : "خلص مؤقتًا"}${p.unavailable_until ? `<small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : ""}</span>` : ""}
       </div>
       <div class="product-body">
         <h3>${p.name}</h3>
@@ -296,6 +306,7 @@ function renderProducts() {
       </div>
     </article>`).join("");
 
+  updateStockCountdowns();
   // الأحداث
   grid.querySelectorAll(".product-card").forEach(card => {
     const id = +card.dataset.id;
