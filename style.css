@@ -1081,3 +1081,100 @@ html{font-size:107%}
  .stock-return,.stock-status-card .stock-countdown{font-size:9px}
  .stock-status-card .stock-countdown{padding:4px 3px}
 }
+
+/* Premium stock-return countdown */
+.stock-status-card{
+  width:min(100%,320px);
+  gap:9px;
+  padding:clamp(12px,2vw,19px);
+  border:1px solid rgba(255,255,255,.9);
+  border-radius:20px;
+  background:linear-gradient(155deg,rgba(255,255,255,.98),rgba(251,246,234,.97));
+  box-shadow:0 14px 36px rgba(10,35,22,.24),inset 0 1px 0 #fff;
+}
+.stock-status-icon{
+  width:38px;height:38px;
+  background:linear-gradient(145deg,#fff0ed,#f4d9d4);
+  color:#a52630;
+  box-shadow:inset 0 0 0 1px rgba(165,38,48,.08);
+}
+.stock-status-card strong{font-size:clamp(14px,1.3vw,18px);letter-spacing:-.2px}
+.stock-return{
+  display:block;
+  padding:5px 10px;
+  border-radius:9px;
+  background:#f1f3ed;
+  color:#294a35;
+  font-size:clamp(10px,.95vw,12px);
+}
+.stock-status-card .stock-countdown{
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  width:100%;
+  margin-top:1px;
+  padding:0;
+  background:transparent;
+  color:#173e2b;
+  overflow:visible;
+}
+.stock-countdown-title{
+  display:block;
+  color:#667568;
+  font-size:10px;
+  font-weight:800;
+  line-height:1.4;
+}
+.stock-countdown-units{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+  width:100%;
+  direction:rtl;
+}
+.stock-time-unit{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  padding:7px 2px 6px;
+  border:1px solid #e1e9df;
+  border-radius:10px;
+  background:linear-gradient(180deg,#f5f8f2,#eaf0e8);
+}
+.stock-time-unit b{
+  color:#1e5631;
+  font-family:inherit;
+  font-size:clamp(15px,1.5vw,21px);
+  font-weight:900;
+  font-variant-numeric:tabular-nums;
+  line-height:1.15;
+}
+.stock-time-unit small{
+  color:#68796b;
+  font-size:9px;
+  font-weight:800;
+  line-height:1.2;
+}
+.stock-expired{
+  display:block;
+  padding:9px 10px;
+  border-radius:10px;
+  background:#f1f3ed;
+  color:#1e5631;
+  font-size:11px;
+  font-weight:850;
+}
+@media(max-width:520px){
+ .stock-status-card{gap:6px;padding:9px 7px;border-radius:14px}
+ .stock-status-icon{width:29px;height:29px;font-size:21px}
+ .stock-status-card strong{font-size:11px}
+ .stock-return{padding:4px 5px;font-size:9px}
+ .stock-countdown-title{font-size:8px}
+ .stock-countdown-units{gap:3px}
+ .stock-time-unit{padding:5px 1px 4px;border-radius:7px}
+ .stock-time-unit b{font-size:13px}
+ .stock-time-unit small{font-size:8px}
+}
