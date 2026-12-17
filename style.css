@@ -1402,3 +1402,78 @@ html{font-size:107%}
  .product-card.out-of-stock .stock-time-unit b{font-size:13px}
  .product-card.out-of-stock .stock-time-unit small{font-size:8px}
 }
+
+/* Editorial premium stock card - refined hierarchy */
+.product-card.out-of-stock .product-img-wrap img{
+  filter:saturate(.78) brightness(.72);
+  transform:scale(1.025);
+}
+.product-card.out-of-stock .out-stock{
+  align-items:flex-end;
+  background:linear-gradient(180deg,rgba(8,25,16,0) 18%,rgba(8,25,16,.12) 43%,rgba(8,25,16,.82) 100%);
+}
+.stock-overlay-panel{
+  position:relative;
+  gap:7px;
+  padding:13px 13px 12px;
+  background:linear-gradient(145deg,rgba(15,54,34,.94),rgba(9,39,25,.91));
+  border-top:1px solid rgba(223,190,111,.65);
+  box-shadow:0 -12px 28px rgba(0,0,0,.16);
+}
+.stock-overlay-kicker{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  padding:3px 10px;
+  border:1px solid rgba(226,197,133,.38);
+  border-radius:30px;
+  color:#ead7a5;
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.2px;
+}
+.stock-overlay-title{
+  color:#fff;
+  font-size:17px;
+  font-weight:900;
+  line-height:1.35;
+}
+.stock-overlay-date{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  width:100%;
+  padding:6px 9px;
+  border-radius:9px;
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.12);
+}
+.stock-overlay-date small{
+  color:#d9c797;
+  font-size:9px;
+  font-weight:800;
+}
+.stock-overlay-date b{
+  color:#fff;
+  font-size:11px;
+  font-weight:850;
+}
+.product-card.out-of-stock .stock-countdown-title{
+  color:rgba(255,255,255,.78);
+  font-size:9px;
+  font-weight:750;
+}
+.product-card.out-of-stock .stock-time-unit{
+  border:1px solid rgba(231,213,170,.26);
+  background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.08));
+}
+.product-card.out-of-stock .stock-time-unit b{color:#fff}
+.product-card.out-of-stock .stock-time-unit small{color:#e6dcc1}
+@media(max-width:520px){
+ .stock-overlay-panel{gap:5px;padding:8px 7px 7px}
+ .stock-overlay-kicker{font-size:7px;padding:2px 7px}
+ .stock-overlay-title{font-size:12px}
+ .stock-overlay-date{padding:4px 5px}
+ .stock-overlay-date small{font-size:7px}
+ .stock-overlay-date b{font-size:9px}
+}
