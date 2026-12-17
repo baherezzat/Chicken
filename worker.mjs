@@ -114,7 +114,7 @@ function publicData(data,now=cairo()){
  const offers=data.offers.filter(o=>o.enabled&&(!o.start||o.start<=now)&&(!o.end||o.end>now));
  const products=data.products.map(p=>({...p,available:productAvailable(p)}));
  const stockStamp=products.map(p=>p.id+":"+(p.available?"1":"0")+":"+(p.unavailable_until||"")+":"+(p.unavailable_manual?"m":"")).join(",");
- return {...data,products,offers,stamp:data.version+"-"+offers.map(o=>o.id).join(".")+"-"+stockStamp};
+ return {...data,products,offers,server_time:new Date().toISOString(),stamp:data.version+"-"+offers.map(o=>o.id).join(".")+"-"+stockStamp};
 }
 function check(ok){if(!ok)throw Error("invalid")}
 const defaultContact={
