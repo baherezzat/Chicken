@@ -1282,3 +1282,18 @@ html{font-size:107%}
  .product-card.out-of-stock .stock-time-unit b{font-size:13px}
  .product-card.out-of-stock .stock-time-unit small{font-size:7px}
 }
+
+/* Restore the original pre-9pm unavailable product presentation */
+.product-card.out-of-stock .product-img-wrap img{filter:grayscale(.8);opacity:.48;transform:none}
+.product-card.out-of-stock .out-stock{
+ position:absolute;inset:0;padding:0;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(255,255,255,.72);
+ color:var(--red);font-size:1.15rem;font-weight:800;
+ text-align:center;backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.product-card.out-of-stock .stock-status-card{all:unset}
+.product-card.out-of-stock .stock-countdown{
+ display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.5;color:inherit;
+}
+.product-card.out-of-stock .product-body{opacity:.62}
