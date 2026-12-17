@@ -1061,3 +1061,6 @@ html{font-size:107%}
 .product-card.out-of-stock .product-body{opacity:.62}
 .product-card.out-of-stock .out-stock{background:#8b2525;color:#fff}
 .product-card.out-of-stock .qty-row{opacity:.55}
+
+/* Live availability countdown */
+.out-stock .stock-countdown{display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.5;color:inherit}
