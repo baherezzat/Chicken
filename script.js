@@ -294,7 +294,7 @@ function renderProducts() {
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<span class="out-stock"><span class="stock-status-card"><span class="stock-status-icon" aria-hidden="true">◷</span><strong>غير متاح مؤقتًا</strong>${p.unavailable_until ? `<span class="stock-return">موعد العودة: ${new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until))}</span><small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : `<span class="stock-return">سيعود عند توفره</span>`}</span></span>` : ""}
+        ${!p.available ? `<span class="out-stock"><span class="stock-status-card"><span class="stock-status-icon" aria-hidden="true">◷</span><strong>خلص، هيرجع</strong>${p.unavailable_until ? `<span class="stock-return">موعد العودة: ${new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date(p.unavailable_until))}</span><small class="stock-countdown" data-until="${p.unavailable_until}"></small>` : `<span class="stock-return">سيعود عند توفره</span>`}</span></span>` : ""}
       </div>
       <div class="product-body">
         <h3>${p.name}</h3>
