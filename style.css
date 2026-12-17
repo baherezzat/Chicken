@@ -1601,3 +1601,56 @@ html{font-size:107%}
  .product-card.out-of-stock .stock-time-unit b{font-size:12px}
  .product-card.out-of-stock .stock-time-unit small{font-size:7px}
 }
+
+/* Remove cream panel; keep a clean floating green status over the image */
+.product-card.out-of-stock .out-stock{
+  background:rgba(255,255,255,.18);
+}
+.stock-overlay-panel{
+  width:100%;
+  max-width:320px;
+  padding:8px 10px;
+  gap:7px;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+.stock-overlay-title{
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#145b30!important;
+  font-size:20px;
+  font-weight:950;
+  text-shadow:0 1px 1px rgba(255,255,255,.9),0 2px 7px rgba(19,83,42,.22);
+  box-shadow:none;
+}
+.stock-overlay-date{
+  background:transparent;
+  border:0;
+  padding:2px 4px;
+  color:#174b2d;
+  text-shadow:0 1px 2px rgba(255,255,255,.9);
+}
+.stock-overlay-date small{color:#41654b;text-shadow:0 1px 2px rgba(255,255,255,.9)}
+.stock-overlay-date b{color:#174b2d;font-size:12px;text-shadow:0 1px 2px rgba(255,255,255,.9)}
+.product-card.out-of-stock .stock-countdown-title{
+  color:#31583b;
+  text-shadow:0 1px 2px rgba(255,255,255,.95);
+}
+.product-card.out-of-stock .stock-time-unit{
+  background:rgba(236,247,235,.82);
+  border:1px solid rgba(37,102,54,.22);
+  box-shadow:0 2px 7px rgba(25,80,40,.08);
+}
+.product-card.out-of-stock .stock-time-unit b{color:#185b32}
+.product-card.out-of-stock .stock-time-unit small{color:#45694c}
+@media(max-width:520px){
+ .stock-overlay-panel{padding:5px 5px;gap:4px}
+ .stock-overlay-title{font-size:14px}
+ .stock-overlay-date b{font-size:9px}
+}
