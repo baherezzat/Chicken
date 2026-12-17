@@ -262,7 +262,7 @@ function setFilter(id) {
 
 function updateStockCountdowns(){
  document.querySelectorAll('.stock-countdown[data-until]').forEach(el=>{
-  const left=Date.parse(el.dataset.until)-Date.now();
+  const left=Date.parse(el.dataset.until)-(Date.now()+serverClockOffset);
   if(!Number.isFinite(left)){el.textContent='';return}
   if(left<=0){
    el.textContent='جاري تحديث التوفر…';
@@ -891,7 +891,7 @@ document.addEventListener("DOMContentLoaded", () => {
   updateCartBadge();
 });
 
-let menuStamp="",refreshing=null,refreshTimer;
+let menuStamp="",refreshing=null,refreshTimer,serverClockOffset=0;
 function refreshCatalog(){
  if(previewMode)return Promise.resolve(false);
  if(refreshing)return refreshing;
@@ -937,6 +937,7 @@ function monitorCatalog(){
 
 function applyCatalog(d){
   if(!d.stamp||!Array.isArray(d.products))throw Error();
+  if(d.server_time){const serverTime=Date.parse(d.server_time);if(Number.isFinite(serverTime))serverClockOffset=serverTime-Date.now();}
   if(menuStamp===d.stamp)return true;
   const was=JSON.stringify(cart.map(i=>[i.id,getProduct(i.id)?.price,getProduct(i.id)?.name])),oldFee=CONFIG.deliveryFee,oldLimit=CONFIG.minOrderForFreeDelivery;
   const oldWhatsApp=CONFIG.whatsapp;
