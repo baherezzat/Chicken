@@ -264,11 +264,11 @@ function renderProducts() {
   const grid = $("#productsGrid");
   const list = CONFIG.products;
   grid.innerHTML = list.map((p, i) => `
-    <article class="product-card" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
+    <article class="product-card ${!p.available ? "out-of-stock" : ""}" style="animation-delay:${i * 0.04}s" data-id="${p.id}">
       <div class="product-img-wrap">
         <img src="${p.img}" alt="${p.name}" loading="lazy">
         ${p.oldPrice ? `<span class="badge">خصم ${Math.round((1 - p.price / p.oldPrice) * 100)}٪</span>` : ""}
-        ${!p.available ? `<span class="out-stock">غير متاح حالياً</span>` : ""}
+        ${!p.available ? `<span class="out-stock">${p.unavailable_until ? "خلص، هيرجع الساعة " + new Intl.DateTimeFormat("ar-EG",{timeZone:"Africa/Cairo",hour:"numeric",minute:"2-digit"}).format(new Date(p.unavailable_until)) : "خلص مؤقتًا"}</span>` : ""}
       </div>
       <div class="product-body">
         <h3>${p.name}</h3>
@@ -519,7 +519,9 @@ function renderCartItems() {
     renderSummary(0);
     return;
   }
-  $("#checkoutBtn").disabled = CONFIG.site?.orderOpen===false;
+  const unavailableInCart=cart.some(i=>!getProduct(i.id)?.available);
+  $("#checkoutBtn").disabled = CONFIG.site?.orderOpen===false || unavailableInCart;
+  if(unavailableInCart)showToast("فيه منتج خلص من السلة. احذفه قبل إتمام الطلب.");
   box.innerHTML = cart.map(i => {
     const p = getProduct(i.id);
     return `
