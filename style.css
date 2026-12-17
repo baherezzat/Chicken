@@ -1055,3 +1055,9 @@ footer p { font-size: .92rem; opacity: .85; }
 /* Readable text while retaining the mobile grid */
 html{font-size:107%}
 @media(max-width:360px),(min-width:769px) and (max-width:1080px){html{font-size:104%}}
+
+/* Temporary product availability */
+.product-card.out-of-stock .product-img-wrap img{filter:grayscale(.8);opacity:.48}
+.product-card.out-of-stock .product-body{opacity:.62}
+.product-card.out-of-stock .out-stock{background:#8b2525;color:#fff}
+.product-card.out-of-stock .qty-row{opacity:.55}
