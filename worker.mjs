@@ -91,9 +91,26 @@ async function authorized(token,nonce,client,owners){
 
 const initial={"products":[{"id":1,"name":"فراخ بيضاء كاملة","desc":"فراخ بيضاء طازة مذبوحة اليوم ومنظفة وجاهزة للطبخ","price":85,"oldPrice":95,"unit":"كيلو","step":0.5,"img":"images/chicken-white.webp","cat":"white","available":true},{"id":2,"name":"فراخ بلدي كاملة","desc":"فرخة بلدي كاملة ومنظّفة، جاهزة للشوربة أو الفرن","price":120,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/chicken-baladi.webp","cat":"baladi","available":true},{"id":3,"name":"فراخ ساسو","desc":"ساسو طازة بتعتبر أطيب فراخ، لحمها طري وطعمها مميز","price":95,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/chicken-sasso.webp","cat":"sasso","available":true},{"id":4,"name":"بط بلدي منظف","desc":"بط بلدي كامل ومنظف بالكامل وجاهز للمحشي والوصفات","price":160,"oldPrice":185,"unit":"كيلو","step":0.5,"img":"images/duck-baladi.webp","cat":"duck","available":true},{"id":5,"name":"بط مسكوفي منظف","desc":"بط مسكوفي فاخر، منظف بعناية وتغليف محكم يحفظ الطزاجة","price":180,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/duck-muscovy.webp","cat":"duck","available":true},{"id":6,"name":"أرانب مذبوحة ومنظفة","desc":"أرانب بلدي طازة، مذبوحة ومنظفة بالكامل بإتقان","price":220,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/rabbit.webp","cat":"rabbit","available":true},{"id":7,"name":"حمام بلدي منظف","desc":"حمام بلدي فاخر، جاهز للحمام المحشي والأطباق الراقية","price":150,"oldPrice":null,"unit":"جوز","step":1,"img":"images/pigeon.webp","cat":"pigeon","available":true},{"id":8,"name":"صدور فراخ","desc":"صدور فراخ طازة مفصولة بعناية، مثالية للدايت والمشويات","price":130,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/breast.webp","cat":"cuts","available":true},{"id":9,"name":"بانيه فراخ","desc":"شرائح صدور رفيعة سادة، من غير بقسماط أو توابل","price":115,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/pane.webp","cat":"cuts","available":true},{"id":10,"name":"أوراك فراخ","desc":"أوراك فراخ طازة مفصولة، الخيار الأمثل للفرن والمشوي","price":105,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/thighs.webp","cat":"cuts","available":true},{"id":11,"name":"دبابيس فراخ","desc":"دبابيس فراخ طازة بتقطيع احترافي وتغليف نظيف","price":110,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/legs.webp","cat":"cuts","available":true},{"id":12,"name":"أجنحة فراخ","desc":"أجنحة طازة مثالية للمشويات والأطباق السريعة","price":75,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/wings.webp","cat":"cuts","available":true},{"id":13,"name":"مكعبات شيش سادة","desc":"مكعبات فراخ نيّة من غير تتبيلة، جاهزة لأسياخ الشيش","price":140,"oldPrice":155,"unit":"كيلو","step":0.5,"img":"images/cubes.webp","cat":"cuts","available":true},{"id":14,"name":"كبد وقوانص","desc":"كبد وقوانص طازة، مغسولة ونظيفة وجاهزة للطبخ","price":65,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/liver.webp","cat":"cuts","available":true},{"id":15,"name":"شرائح شاورما سادة","desc":"شرائح فراخ رفيعة نيّة، من غير ملح أو توابل","price":150,"oldPrice":null,"unit":"كيلو","step":0.5,"img":"images/strips.webp","cat":"cuts","available":true}],"offers":[{"id":101,"title":"عرض العيلة الكبير","desc":"فراخ بيضاء كاملة ٣ كيلو + أوراك كيلو + دبابيس كيلو + أجنحة نص كيلو","price":420,"oldPrice":520,"img":"images/hero-1.webp","badge":"وفّر ١٠٠ جنيه","enabled":true,"start":"","end":"2026-12-21T23:59"},{"id":103,"title":"عرض البط البلدي","desc":"بط بلدي منظف ٢ كيلو","price":300,"oldPrice":370,"img":"images/duck-baladi.webp","badge":"خصم ١٩٪","enabled":true,"start":"","end":"2026-12-21T23:59"}],"categories":[{"id":"white","name":"فراخ بيضاء"},{"id":"baladi","name":"فراخ بلدي"},{"id":"sasso","name":"فراخ ساسو"},{"id":"duck","name":"بط"},{"id":"rabbit","name":"أرانب"},{"id":"pigeon","name":"حمام"},{"id":"cuts","name":"قطعيات الفراخ"}],"deliveryFee":25,"minOrderForFreeDelivery":300,"deliveryAreas":"جميع أحياء القاهرة الجديدة","workingHours":"يومياً من ٩ صباحاً حتى ١١ مساءً","prep":["كاملة","تقطيع نصفين","تقطيع 4 قطع","تقطيع 8 قطع","بدون جلد"],"version":0};
 const cairo=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
+function productAvailable(p,now=Date.now()){
+ if(p.unavailable_manual===true)return false;
+ if(p.unavailable_until)return Date.parse(p.unavailable_until)<=now;
+ return p.available!==false;
+}
+function effectiveCatalog(data){return {...data,products:data.products.map(p=>({...p,available:productAvailable(p)}))}}
+function cairoLocalToUTC(value){
+ check(typeof value==="string"&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value));
+ const [date,time]=value.split("T"),[y,m,d]=date.split("-").map(Number),[h,min]=time.split(":").map(Number);
+ const target=Date.UTC(y,m-1,d,h,min);let candidate=target;
+ const fmt=new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+ for(let i=0;i<4;i++){const p=Object.fromEntries(fmt.formatToParts(new Date(candidate)).filter(x=>x.type!=="literal").map(x=>[x.type,+x.value]));const delta=target-Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute);if(!delta)break;candidate+=delta}
+ check(Number.isFinite(candidate));return new Date(candidate).toISOString();
+}
+function cairoDateParts(date=new Date()){return Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(date).filter(x=>x.type!=="literal").map(x=>[x.type,x.value]))}
 function publicData(data,now=cairo()){
  const offers=data.offers.filter(o=>o.enabled&&(!o.start||o.start<=now)&&(!o.end||o.end>now));
- return {...data,offers,stamp:data.version+"-"+offers.map(o=>o.id).join(".")};
+ const products=data.products.map(p=>({...p,available:productAvailable(p)}));
+ const stockStamp=products.map(p=>p.id+":"+(p.available?"1":"0")+":"+(p.unavailable_until||"")+":"+(p.unavailable_manual?"m":"")).join(",");
+ return {...data,products,offers,stamp:data.version+"-"+offers.map(o=>o.id).join(".")+"-"+stockStamp};
 }
 function check(ok){if(!ok)throw Error("invalid")}
 const defaultContact={
@@ -206,7 +223,11 @@ function cleanData(d,old,inputRestore=false){
    }
    check(typeof x.available==="boolean"&&result.categories.some(c=>c.id===x.cat)&&["كيلو","جوز","قطعة"].includes(x.unit));
    const prev=old.products.find(i=>i.id===p.id);check(!prev||prev.unit===x.unit||inputRestore);
-   return {...p,name:str(x.name),available:x.available,cat:x.cat,unit:x.unit,step:x.unit==="كيلو"?.5:1};
+   const unavailable_manual=x.unavailable_manual===undefined?(x.available===false&&!x.unavailable_until):x.unavailable_manual;
+   check(typeof unavailable_manual==="boolean");
+   const unavailable_until=x.unavailable_until??null;
+   check(unavailable_until===null||(typeof unavailable_until==="string"&&/^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d\\.\\d{3}Z$/.test(unavailable_until)&&Number.isFinite(Date.parse(unavailable_until))));
+   return {...p,name:str(x.name),available:productAvailable({...x,unavailable_manual,unavailable_until}),unavailable_until,unavailable_manual,unavailable_updated_at:typeof x.unavailable_updated_at==="string"?x.unavailable_updated_at:null,cat:x.cat,unit:x.unit,step:x.unit==="كيلو"?.5:1};
   });
   if(k==="products"&&!inputRestore)check(old.products.every(p=>seen.has(p.id)));
  }
@@ -218,7 +239,7 @@ export class ShopCatalog{
  constructor(state,env){this.state=state;this.db=state.storage;this.env=env}
  async fetch(req){
   const path=new URL(req.url).pathname,db=this.db;
-  const read=async()=>withContent(await db.get("shop")||initial);
+  const read=async()=>effectiveCatalog(withContent(await db.get("shop")||initial));
   const query=new URL(req.url).searchParams;
   if(path==="/api/orders"&&req.method==="POST"){
    if(req.headers.get("Origin")!==new URL(req.url).origin||!/^application\/json/.test(req.headers.get("Content-Type")||""))return reply({},403);
@@ -242,7 +263,7 @@ export class ShopCatalog{
    const catalog=await read(),items=[],seen=new Set();
    let subtotal=0;
    for(const row of input.items){
-    const product=catalog.products.find(p=>p.id===row?.id&&p.available);
+    const product=catalog.products.find(p=>p.id===row?.id&&productAvailable(p));
     if(!product||typeof row.qty!=="number"||!Number.isFinite(row.qty)||row.qty<=0||row.qty>100||
        !Number.isSafeInteger(row.qty/product.step)||seen.has(row.id))return reply({error:"أحد المنتجات أو الكميات لم يعد متاحاً. حدّث الصفحة."},409);
     seen.add(row.id);
@@ -337,6 +358,34 @@ export class ShopCatalog{
     if(draft.version!==current.version)return reply({error:"حدّث الصفحة لمراجعة أحدث نسخة."},409);
     return reply(publicData({...cleanData(draft,current),contact:current.contact}))
    }catch{return reply({error:"راجع أسماء الأقسام والحقول وروابط الصور قبل المعاينة."},400)}
+  }
+  if(path==="/admin/availability"&&req.method==="POST"){
+   const body=await req.json().catch(()=>null);
+   if(!body||!Number.isSafeInteger(body.id)||!["hours","days","tomorrow","custom","manual","available"].includes(body.mode))return reply({error:"راجع اختيار التوفر."},400);
+   let until=null;
+   try{
+    if(body.mode==="hours"||body.mode==="days"){
+     const amount=Number(body.amount),max=body.mode==="hours"?720:30;
+     check(Number.isInteger(amount)&&amount>=1&&amount<=max);
+     until=new Date(Date.now()+amount*(body.mode==="hours"?3600000:86400000)).toISOString();
+    }else if(body.mode==="tomorrow"){
+     const today=cairoDateParts(),next=new Date(Date.UTC(+today.year,+today.month-1,+today.day+1));
+     const p={year:String(next.getUTCFullYear()),month:String(next.getUTCMonth()+1).padStart(2,"0"),day:String(next.getUTCDate()).padStart(2,"0")};
+     until=cairoLocalToUTC(p.year+"-"+p.month+"-"+p.day+"T09:00");
+    }else if(body.mode==="custom")until=cairoLocalToUTC(body.local);
+   }catch{return reply({error:"ميعاد العودة غير صحيح."},400)}
+   if(until&&Date.parse(until)<=Date.now())return reply({error:"اختار موعدًا في المستقبل."},400);
+   const out=await db.transaction(async tx=>{
+    const current=await tx.get("shop")||initial,product=current.products.find(p=>p.id===body.id);
+    if(!product)return null;
+    if(body.mode==="available"){product.available=true;product.unavailable_until=null;product.unavailable_manual=false}
+    else{product.available=false;product.unavailable_until=until;product.unavailable_manual=body.mode==="manual"}
+    product.unavailable_updated_at=new Date().toISOString();current.version=(current.version||0)+1;
+    await tx.put("shop",current);return effectiveCatalog(withContent(current));
+   });
+   if(!out)return reply({error:"المنتج غير موجود."},404);
+   for(const ws of this.state.getWebSockets?.()||[]){try{ws.send(String(out.version))}catch{}}
+   return reply(out);
   }
   if(path==="/admin/catalog"){
    if(req.method==="GET")return reply(await read());
